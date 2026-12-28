@@ -1,0 +1,23 @@
+// Design tokens aligned with theme-and-stack.md
+// Keep this partial pure (Sass variables only, no emitted CSS) so it can be
+// safely @use'd inside both globals.scss and *.module.scss files.
+
+$color-orange: #FF5A1F;
+$color-tangerine: #FF8A3D;
+$color-paper: #F4F1EA;
+$color-carbon: #171717;
+$color-graphite: #242424;
+$color-stone: #B9B4AA;
+$color-ash: #77736D;
+$color-line-light: #D8D2C8;
+$color-line-dark: #383838;
+
+// Breakpoints
+$bp-sm: 640px;
+$bp-md: 768px;
+$bp-lg: 1024px;
+$bp-xl: 1280px;
+
+// Motion curves
+$ease-editorial: cubic-bezier(0.76, 0, 0.24, 1);
+$ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);

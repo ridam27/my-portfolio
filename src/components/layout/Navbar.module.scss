@@ -1,0 +1,92 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(1rem, 2.4vw, 1.65rem) var(--gutter);
+  border-bottom: 1px solid rgba(23, 23, 23, 0.08);
+  background-color: rgba(244, 241, 234, 0.88);
+  backdrop-filter: blur(8px);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--color-carbon);
+}
+
+.brandDot {
+  color: var(--color-orange);
+}
+
+.navRight {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.9rem, 2.5vw, 2rem);
+}
+
+.links {
+  display: none;
+  align-items: center;
+  gap: 1.75rem;
+
+  @include respond-up($bp-md) {
+    display: flex;
+  }
+}
+
+.link {
+  @include meta-label;
+  color: var(--color-ash);
+  transition: color 0.25s ease;
+  position: relative;
+
+  &:hover {
+    color: var(--color-carbon);
+  }
+}
+
+.replayBtn {
+  @include meta-label;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.95rem;
+  border: 1px solid var(--color-carbon);
+  border-radius: 999px;
+  color: var(--color-carbon);
+  transition:
+    background-color 0.25s var(--ease-out-expo),
+    border-color 0.25s var(--ease-out-expo),
+    color 0.25s var(--ease-out-expo);
+
+  &:hover {
+    background-color: var(--color-orange);
+    border-color: var(--color-orange);
+    color: var(--color-paper);
+  }
+}
+
+.replayIcon {
+  display: inline-block;
+  font-size: 0.85rem;
+  line-height: 1;
+  transition: transform 0.35s var(--ease-out-expo);
+
+  .replayBtn:hover & {
+    transform: rotate(-180deg);
+  }
+}

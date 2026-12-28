@@ -1,0 +1,209 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.hero {
+  position: relative;
+  min-height: 100svh;
+  background-color: var(--color-paper);
+  color: var(--color-carbon);
+  padding: clamp(6rem, 11vh, 8.5rem) var(--gutter) clamp(2rem, 4vh, 3.25rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.gridBackdrop {
+  position: absolute;
+  inset: 0 var(--gutter);
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  pointer-events: none;
+
+  @include respond-up($bp-md) {
+    grid-template-columns: repeat(12, 1fr);
+  }
+}
+
+.gridColumn {
+  border-left: 1px solid rgba(23, 23, 23, 0.055);
+  height: 100%;
+
+  &:last-child {
+    border-right: 1px solid rgba(23, 23, 23, 0.055);
+  }
+}
+
+.topMeta {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--color-line-light);
+  padding-bottom: 1rem;
+}
+
+.badge {
+  @include meta-label;
+  color: var(--color-ash);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.badgeDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--color-orange);
+}
+
+.main {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2.5rem;
+  align-items: end;
+  margin-block: auto;
+  padding-block: clamp(2rem, 6vh, 4rem);
+
+  @include respond-up($bp-lg) {
+    grid-template-columns: repeat(12, 1fr);
+    gap: 1.5rem;
+  }
+}
+
+.titleBlock {
+  @include respond-up($bp-lg) {
+    grid-column: 1 / 10;
+  }
+}
+
+.titleMask {
+  overflow: hidden;
+  padding-bottom: 0.04em;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: clamp(3.4rem, 12.2vw, 10.6rem);
+  font-weight: 700;
+  line-height: 0.88;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+  color: var(--color-carbon);
+  will-change: transform, opacity;
+}
+
+.titleAccent {
+  color: var(--color-orange);
+}
+
+.aside {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+
+  @include respond-up($bp-lg) {
+    grid-column: 10 / 13;
+    padding-bottom: 0.75rem;
+  }
+}
+
+.lead {
+  font-size: clamp(0.98rem, 1.35vw, 1.12rem);
+  line-height: 1.6;
+  color: var(--color-ash);
+  max-width: 30ch;
+}
+
+.leadStrong {
+  color: var(--color-carbon);
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.primaryCta {
+  @include meta-label;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.9rem 1.4rem;
+  background-color: var(--color-orange);
+  color: var(--color-paper);
+  transition:
+    background-color 0.25s var(--ease-out-expo),
+    transform 0.25s var(--ease-out-expo);
+
+  &:hover {
+    background-color: var(--color-carbon);
+    transform: translateY(-2px);
+  }
+}
+
+.secondaryCta {
+  @include meta-label;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.9rem 1.25rem;
+  border: 1px solid var(--color-line-light);
+  color: var(--color-carbon);
+  transition:
+    border-color 0.25s ease,
+    color 0.25s ease;
+
+  &:hover {
+    border-color: var(--color-carbon);
+  }
+}
+
+.bottomBar {
+  position: relative;
+  z-index: 1;
+  border-top: 1px solid var(--color-line-light);
+  padding-top: 1.25rem;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+
+  @include respond-up($bp-md) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.roleCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.roleNumber {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-orange);
+}
+
+.roleTitle {
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--color-carbon);
+}
+
+.roleDesc {
+  font-size: 0.8rem;
+  color: var(--color-ash);
+}

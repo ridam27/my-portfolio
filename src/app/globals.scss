@@ -1,0 +1,77 @@
+@use '../styles/tokens' as *;
+
+:root {
+  --color-orange: #{$color-orange};
+  --color-tangerine: #{$color-tangerine};
+  --color-paper: #{$color-paper};
+  --color-carbon: #{$color-carbon};
+  --color-graphite: #{$color-graphite};
+  --color-stone: #{$color-stone};
+  --color-ash: #{$color-ash};
+  --color-line-light: #{$color-line-light};
+  --color-line-dark: #{$color-line-dark};
+
+  --font-display: var(--font-space-grotesk), 'Space Grotesk', sans-serif;
+  --font-body: var(--font-inter), 'Inter', sans-serif;
+
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --ease-editorial: #{$ease-editorial};
+  --ease-out-expo: #{$ease-out-expo};
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background-color: var(--color-carbon);
+  color: var(--color-carbon);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-carbon);
+  min-height: 100svh;
+  overflow-x: clip;
+
+  &.is-loading {
+    overflow: hidden;
+    height: 100svh;
+  }
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+::selection {
+  background-color: var(--color-orange);
+  color: var(--color-paper);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-orange);
+  outline-offset: 3px;
+}
+
+// Graceful fallback if JavaScript is disabled
+.noscript-hide {
+  display: none;
+}
