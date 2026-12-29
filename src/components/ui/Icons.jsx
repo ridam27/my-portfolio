@@ -28,3 +28,12 @@ export function ArrowDownIcon({ size = 14, className }) {
     </svg>
   );
 }
+
+export function ArrowRightIcon({ size = 14, className }) {
+  return (
+    <svg {...baseProps} width={size} height={size} className={className}>
+      <path d="M3.25 8H12.25" />
+      <path d="M8.5 4L12.5 8L8.5 12" />
+    </svg>
+  );
+}
