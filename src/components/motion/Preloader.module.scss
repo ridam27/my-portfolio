@@ -192,47 +192,6 @@
   will-change: transform;
 }
 
-.topBar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-top: 0.35rem;
-}
-
-.meta {
-  @include meta-label;
-  color: var(--color-stone);
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-}
-
-.metaAccent {
-  color: var(--color-orange);
-}
-
-.statusDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: var(--color-orange);
-  box-shadow: 0 0 10px rgba(255, 90, 31, 0.7);
-  animation: pulseDot 1.2s ease-in-out infinite;
-}
-
-@keyframes pulseDot {
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.4;
-    transform: scale(0.75);
-  }
-}
-
 /* ── Center Stage ── */
 .stage {
   position: relative;
@@ -271,7 +230,7 @@
 
 .roleMask {
   position: relative;
-  height: clamp(3.1rem, 8.5vw, 7.6rem);
+  height: clamp(2.1rem, 8.5vw, 7.6rem);
   overflow: hidden;
 }
 
@@ -281,7 +240,7 @@
   left: 0;
   display: flex;
   align-items: baseline;
-  gap: clamp(0.65rem, 2vw, 1.5rem);
+  gap: clamp(0.5rem, 2vw, 1.5rem);
   width: 100%;
   white-space: nowrap;
   transform: translateY(115%);
@@ -290,18 +249,18 @@
 
 .roleIndex {
   font-family: var(--font-display);
-  font-size: clamp(0.95rem, 1.8vw, 1.45rem);
+  font-size: clamp(0.8rem, 1.8vw, 1.45rem);
   font-weight: 600;
   color: var(--color-orange);
   letter-spacing: 0.04em;
-  transform: translateY(-0.25em);
+  transform: translateY(-0.22em);
 }
 
 .roleText {
   font-family: var(--font-display);
-  font-size: clamp(2.3rem, 7.2vw, 6.6rem);
+  font-size: clamp(1.48rem, 6.4vw, 6.4rem);
   font-weight: 700;
-  line-height: 1.02;
+  line-height: 1.04;
   letter-spacing: -0.04em;
   text-transform: uppercase;
   color: var(--color-paper);
@@ -351,7 +310,7 @@
   display: flex;
   align-items: baseline;
   font-family: var(--font-display);
-  font-size: clamp(3.3rem, 13.5vw, 12.2rem);
+  font-size: clamp(2.75rem, 13.5vw, 12.2rem);
   font-weight: 700;
   line-height: 0.89;
   letter-spacing: -0.045em;
@@ -417,18 +376,6 @@
   padding-top: clamp(0.85rem, 1.8vw, 1.25rem);
 }
 
-.bottomLeft {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.bottomSub {
-  @include meta-label;
-  color: var(--color-ash);
-  font-size: 0.65rem;
-}
-
 .counterWrap {
   display: flex;
   align-items: baseline;
@@ -439,7 +386,7 @@
 }
 
 .counterValue {
-  font-size: clamp(3.6rem, 11vw, 9.2rem);
+  font-size: clamp(3.1rem, 11vw, 9.2rem);
   font-weight: 700;
   color: var(--color-paper);
 }

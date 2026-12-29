@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import CustomCursor from '@/components/motion/CustomCursor';
 import Preloader from '@/components/motion/Preloader';
 import Hero from '@/components/sections/Hero';
@@ -8,6 +8,14 @@ import Hero from '@/components/sections/Hero';
 export default function PortfolioShell() {
   const [showPreloader, setShowPreloader] = useState(true);
   const [heroRevealed, setHeroRevealed] = useState(false);
+
+  // Always start fresh at the top on reload (especially on mobile browsers)
+  useEffect(() => {
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    window.scrollTo(0, 0);
+  }, []);
 
   const handleRevealStart = useCallback(() => {
     setHeroRevealed(true);

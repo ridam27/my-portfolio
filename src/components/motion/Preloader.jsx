@@ -308,7 +308,6 @@ export default function Preloader({ onRevealStart, onComplete }) {
           },
           exitAt + 0.14
         )
-        .call(() => onRevealStartRef.current?.(), null, exitAt + 0.38)
         .to(
           '[data-monogram]',
           {
@@ -331,6 +330,8 @@ export default function Preloader({ onRevealStart, onComplete }) {
           },
           exitAt + 0.46
         )
+        // Start hero slide-up right as the orange curtain reveals the stage
+        .call(() => onRevealStartRef.current?.(), null, exitAt + 0.68)
         .call(() => {
           document.body.classList.remove('is-loading');
           onCompleteRef.current?.();

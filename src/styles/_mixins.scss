@@ -21,14 +21,169 @@
   line-height: 1.2;
 }
 
-@mixin visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
+/* Signature button hover: circular fill expanding outward from the center */
+@mixin circular-hover($fill-color, $hover-text-color: null, $duration: 0.85s) {
+  position: relative;
   overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+  isolation: isolate;
+  transition: color 0.55s cubic-bezier(0.25, 0.85, 0.32, 1);
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 240%;
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    background-color: $fill-color;
+    transform: translate(-50%, -50%) scale(0);
+    transform-origin: center;
+    transition: transform $duration cubic-bezier(0.25, 0.85, 0.32, 1);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  &:hover,
+  &:focus-visible {
+    @if $hover-text-color != null {
+      color: $hover-text-color;
+    }
+
+    &::before {
+      transform: translate(-50%, -50%) scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::before {
+      transition: opacity 0.2s ease;
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 0;
+    }
+
+    &:hover::before,
+    &:focus-visible::before {
+      opacity: 1;
+    }
+  }
+}
+
+/* Circular arrow exit-and-return hover (primary flies out, clone enters from behind) */
+@mixin arrow-circle-hover($direction: 'up-right') {
+  position: relative;
+  overflow: hidden;
+  transition: background-color 0.55s cubic-bezier(0.25, 0.85, 0.32, 1),
+    color 0.55s cubic-bezier(0.25, 0.85, 0.32, 1);
+
+  > span {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.72s cubic-bezier(0.25, 0.85, 0.32, 1);
+    will-change: transform;
+  }
+
+  > span:first-child {
+    transform: translate(0, 0);
+  }
+
+  @if $direction == 'down' {
+    > span:last-child {
+      transform: translate(0, -135%);
+    }
+  } @else {
+    > span:last-child {
+      transform: translate(-135%, 135%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    > span {
+      transition: none;
+    }
+  }
+}
+
+@mixin arrow-circle-active($direction: 'up-right', $circle-hover-bg: null) {
+  @if $circle-hover-bg != null {
+    background-color: $circle-hover-bg;
+  }
+
+  @if $direction == 'down' {
+    > span:first-child {
+      transform: translate(0, 135%);
+    }
+  } @else {
+    > span:first-child {
+      transform: translate(135%, -135%);
+    }
+  }
+
+  > span:last-child {
+    transform: translate(0, 0);
+  }
+}
+
+/* Signature secondary button hover: resting underline expands to complete a curved rectangle */
+@mixin secondary-outline-hover(
+  $stroke-color: currentColor,
+  $radius: 10px,
+  $stroke: 1.5px,
+  $inset-x: 12%,
+  $duration: 0.68s,
+  $hover-stroke-color: $stroke-color,
+  $hover-bg: transparent,
+  $hover-text-color: null
+) {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: $radius;
+  background-color: transparent;
+  transition:
+    color 0.45s cubic-bezier(0.25, 0.85, 0.32, 1),
+    background-color 0.55s cubic-bezier(0.25, 0.85, 0.32, 1),
+    box-shadow 0.55s cubic-bezier(0.25, 0.85, 0.32, 1);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: $stroke solid $stroke-color;
+    pointer-events: none;
+    clip-path: inset(calc(100% - #{$stroke}) #{$inset-x} 0 #{$inset-x} round #{$radius});
+    transition:
+      clip-path $duration cubic-bezier(0.25, 0.85, 0.32, 1),
+      border-color 0.45s cubic-bezier(0.25, 0.85, 0.32, 1);
+  }
+
+  &:hover,
+  &:focus-visible {
+    background-color: $hover-bg;
+
+    @if $hover-text-color != null {
+      color: $hover-text-color;
+    }
+
+    &::before {
+      border-color: $hover-stroke-color;
+      clip-path: inset(0 0 0 0 round #{$radius});
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::before {
+      transition: border-color 0.2s ease;
+    }
+  }
 }

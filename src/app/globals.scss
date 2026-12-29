@@ -83,8 +83,3 @@ html.has-custom-cursor {
     cursor: none;
   }
 }
-
-// Graceful fallback if JavaScript is disabled
-.noscript-hide {
-  display: none;
-}
