@@ -1,4 +1,4 @@
-import { Space_Grotesk, Inter } from 'next/font/google';
+import { Space_Grotesk, Inter, Anton } from 'next/font/google';
 import './globals.scss';
 
 const spaceGrotesk = Space_Grotesk({
@@ -15,6 +15,13 @@ const inter = Inter({
   display: 'swap',
 });
 
+const anton = Anton({
+  subsets: ['latin'],
+  weight: ['400'],
+  variable: '--font-anton',
+  display: 'swap',
+});
+
 export const metadata = {
   title: 'Ridam Satkar — Engineer, Developer, Graphic Designer & Freelancer',
   description:
@@ -25,7 +32,7 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${inter.variable}`}
+      className={`${spaceGrotesk.variable} ${inter.variable} ${anton.variable}`}
     >
       <body>
         <noscript>

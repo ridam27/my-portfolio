@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import styles from './Preloader.module.scss';
 
@@ -20,7 +20,6 @@ const SHUTTER_PANELS = Array.from({ length: 5 }, (_, i) => i);
 export default function Preloader({ onRevealStart, onComplete }) {
   const rootRef = useRef(null);
   const counterRef = useRef(null);
-  const [statusLabel, setStatusLabel] = useState('INITIALIZING');
 
   const onRevealStartRef = useRef(onRevealStart);
   const onCompleteRef = useRef(onComplete);
@@ -131,17 +130,6 @@ export default function Preloader({ onRevealStart, onComplete }) {
             ease: 'power3.out',
           },
           0.08
-        )
-        .from(
-          '[data-hud-edge]',
-          {
-            y: 12,
-            opacity: 0,
-            duration: 0.5,
-            stagger: 0.06,
-            ease: 'power3.out',
-          },
-          0.05
         );
 
       // Stage 1: Precision counter + 4-role kinetic slot machine
@@ -172,10 +160,6 @@ export default function Preloader({ onRevealStart, onComplete }) {
           },
           startAt
         );
-
-        if (idx === 1) {
-          tl.call(() => setStatusLabel('DISCIPLINES'), null, startAt);
-        }
 
         if (idx > 0) {
           // Outgoing role slides up
@@ -217,8 +201,6 @@ export default function Preloader({ onRevealStart, onComplete }) {
 
       // Stage 2: Lock to 100% -> Reveal giant RIDAM SATKAR wordmark
       const wordmarkAt = 0.12 + ROLES.length * stepDuration + 0.08;
-
-      tl.call(() => setStatusLabel('READY // 100'), null, wordmarkAt - 0.06);
 
       tl.to(
         '[data-role-stage]',
@@ -310,17 +292,19 @@ export default function Preloader({ onRevealStart, onComplete }) {
             duration: 0.52,
             stagger: { each: 0.045, from: 'center' },
             ease: 'power4.inOut',
+            force3D: true,
           },
           exitAt + 0.08
         )
         .fromTo(
           '[data-monogram]',
-          { scale: 1.12, opacity: 0.85 },
+          { scale: 1.1, opacity: 0.88 },
           {
             scale: 1,
             opacity: 1,
-            duration: 0.4,
+            duration: 0.38,
             ease: 'power3.out',
+            force3D: true,
           },
           exitAt + 0.14
         )
@@ -332,6 +316,7 @@ export default function Preloader({ onRevealStart, onComplete }) {
             opacity: 0,
             duration: 0.32,
             ease: 'power3.in',
+            force3D: true,
           },
           exitAt + 0.42
         )
@@ -342,6 +327,7 @@ export default function Preloader({ onRevealStart, onComplete }) {
             duration: 0.56,
             stagger: { each: 0.045, from: 'center' },
             ease: 'power4.inOut',
+            force3D: true,
           },
           exitAt + 0.46
         )
@@ -361,6 +347,7 @@ export default function Preloader({ onRevealStart, onComplete }) {
     <div
       ref={rootRef}
       className={`preloader-root ${styles.root}`}
+      data-cursor-theme="accent"
       role="status"
       aria-live="polite"
       aria-label="Loading Ridam Satkar portfolio"
@@ -464,19 +451,6 @@ export default function Preloader({ onRevealStart, onComplete }) {
 
       {/* Layer 5: Foreground HUD & typography */}
       <div data-hud className={styles.hud}>
-        {/* Top Metadata Bar */}
-        <div className={styles.topBar}>
-          <span data-hud-edge className={styles.meta}>
-            <span className={styles.statusDot} aria-hidden="true" />
-            <span>RS</span>
-            <span className={styles.metaAccent}>//</span>
-            <span>001</span>
-          </span>
-          <span data-hud-edge className={styles.meta}>
-            <span>{statusLabel}</span>
-          </span>
-        </div>
-
         {/* Center Stage */}
         <div className={styles.stage}>
           {/* Phase A: Kinetic Role Slot Machine */}
@@ -555,15 +529,8 @@ export default function Preloader({ onRevealStart, onComplete }) {
           </div>
         </div>
 
-        {/* Bottom Metadata & Counter */}
+        {/* Bottom Counter */}
         <div className={styles.bottomBar}>
-          <div data-hud-edge className={styles.bottomLeft}>
-            <span className={styles.meta}>PORTFOLIO — ED. 2026</span>
-            <span className={styles.bottomSub}>
-              CODE · SYSTEMS · VISUAL CRAFT
-            </span>
-          </div>
-
           <div
             data-counter-wrap
             className={styles.counterWrap}

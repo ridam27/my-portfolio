@@ -1,0 +1,117 @@
+@use '../../styles/tokens' as *;
+
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10000;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  margin-top: -7px;
+  border-radius: 999px;
+  background-color: var(--color-carbon);
+  border: 1.5px solid var(--color-paper);
+  box-shadow: 0 0 0 1px rgba(23, 23, 23, 0.2);
+  opacity: 0;
+  transform: translate3d(-100px, -100px, 0) scale(1);
+  transition:
+    width 0.28s var(--ease-out-expo),
+    height 0.28s var(--ease-out-expo),
+    margin 0.28s var(--ease-out-expo),
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    opacity 0.22s ease;
+  will-change: transform, width, height, opacity;
+
+  &.isVisible {
+    opacity: 1;
+  }
+
+  /* High contrast on orange / dark zones */
+  &.isOnAccent {
+    background-color: var(--color-paper);
+    border-color: var(--color-carbon);
+    box-shadow: 0 0 0 1px rgba(244, 241, 234, 0.25);
+  }
+
+  /* Hovering links, buttons, and interactive elements */
+  &.isInteractive {
+    width: 48px;
+    height: 48px;
+    margin-left: -24px;
+    margin-top: -24px;
+    background-color: rgba(255, 90, 31, 0.16);
+    border: 1.5px solid var(--color-orange);
+    box-shadow: none;
+
+    &.isOnAccent {
+      background-color: rgba(244, 241, 234, 0.2);
+      border-color: var(--color-paper);
+    }
+  }
+
+  /* Optional enlarged state with micro label (e.g. portrait tilt / work) */
+  &.hasLabel {
+    width: 68px;
+    height: 68px;
+    margin-left: -34px;
+    margin-top: -34px;
+    background-color: var(--color-carbon);
+    border: 1.5px solid var(--color-carbon);
+    color: var(--color-paper);
+
+    &.isOnAccent {
+      background-color: var(--color-paper);
+      border-color: var(--color-paper);
+      color: var(--color-carbon);
+    }
+  }
+
+  &.isPressed {
+    &.isInteractive {
+      width: 40px;
+      height: 40px;
+      margin-left: -20px;
+      margin-top: -20px;
+    }
+
+    &.hasLabel {
+      width: 58px;
+      height: 58px;
+      margin-left: -29px;
+      margin-top: -29px;
+    }
+  }
+}
+
+.label {
+  font-family: var(--font-body);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0;
+  transform: scale(0.75);
+  transition:
+    opacity 0.2s ease,
+    transform 0.25s var(--ease-out-expo);
+
+  .hasLabel & {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .cursor {
+    display: none !important;
+  }
+}

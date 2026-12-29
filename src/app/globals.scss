@@ -12,6 +12,7 @@
   --color-line-dark: #{$color-line-dark};
 
   --font-display: var(--font-space-grotesk), 'Space Grotesk', sans-serif;
+  --font-poster: var(--font-anton), 'Anton', sans-serif;
   --font-body: var(--font-inter), 'Inter', sans-serif;
 
   --gutter: clamp(1.25rem, 4vw, 3.5rem);
@@ -69,6 +70,18 @@ button {
 :focus-visible {
   outline: 2px solid var(--color-orange);
   outline-offset: 3px;
+}
+
+// Hide native cursor only when CustomCursor is active on fine-pointer desktop
+html.has-custom-cursor {
+  &,
+  body,
+  a,
+  button,
+  [role='button'],
+  [data-cursor='pointer'] {
+    cursor: none;
+  }
 }
 
 // Graceful fallback if JavaScript is disabled
