@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import CustomCursor from '@/components/motion/CustomCursor';
 import Preloader from '@/components/motion/Preloader';
 import Hero from '@/components/sections/Hero';
+import About from '@/components/sections/About';
 
 export default function PortfolioShell() {
   const [showPreloader, setShowPreloader] = useState(true);
@@ -38,6 +39,7 @@ export default function PortfolioShell() {
 
       <main>
         <Hero isRevealed={heroRevealed} />
+        <About isReady={!showPreloader} />
       </main>
     </>
   );
