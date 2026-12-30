@@ -9,6 +9,8 @@ import Services from '@/components/sections/Services';
 import Resume from '@/components/sections/Resume';
 import Faq from '@/components/sections/Faq';
 import Contact from '@/components/sections/Contact';
+import FloatingNav from '@/components/layout/FloatingNav';
+import Footer from '@/components/layout/Footer';
 
 export default function PortfolioShell() {
   const [showPreloader, setShowPreloader] = useState(true);
@@ -34,6 +36,8 @@ export default function PortfolioShell() {
     <>
       <CustomCursor />
 
+      <FloatingNav isReady={!showPreloader} />
+
       {showPreloader && (
         <Preloader
           onRevealStart={handleRevealStart}
@@ -49,6 +53,8 @@ export default function PortfolioShell() {
         <Faq isReady={!showPreloader} />
         <Contact isReady={!showPreloader} />
       </main>
+
+      <Footer isReady={!showPreloader} />
     </>
   );
 }

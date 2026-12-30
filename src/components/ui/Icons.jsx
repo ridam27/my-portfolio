@@ -29,6 +29,15 @@ export function ArrowDownIcon({ size = 14, className }) {
   );
 }
 
+export function ArrowUpIcon({ size = 14, className }) {
+  return (
+    <svg {...baseProps} width={size} height={size} className={className}>
+      <path d="M8 12.75V3.75" />
+      <path d="M4 7.5L8 3.5L12 7.5" />
+    </svg>
+  );
+}
+
 export function ArrowRightIcon({ size = 14, className }) {
   return (
     <svg {...baseProps} width={size} height={size} className={className}>

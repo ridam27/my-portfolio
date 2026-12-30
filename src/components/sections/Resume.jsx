@@ -121,7 +121,7 @@ export default function Resume({ isReady = true }) {
         <div className={styles.headerGrid}>
           <div data-resume-head>
             <h2 className={styles.title}>
-              My r&eacute;sum&eacute;<span className={styles.titleAccent}>.</span>
+              My resume<span className={styles.titleAccent}>.</span>
             </h2>
           </div>
 

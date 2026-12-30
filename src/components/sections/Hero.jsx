@@ -546,7 +546,13 @@ export default function Hero({ isRevealed }) {
         </div>
 
         <div data-hero-rail-item className={styles.dossier}>
-          <span className={styles.dossierLabel}>Résumé</span>
+          <div className={styles.dossierTop}>
+            <span className={styles.dossierLabel}>Resume</span>
+            <span className={styles.availPill}>
+              <span className={styles.availDot} aria-hidden="true" />
+              <span>Available for work</span>
+            </span>
+          </div>
 
           <div className={styles.dossierInfo}>
             <span className={styles.dossierName}>Ridam Satkar</span>
@@ -571,13 +577,6 @@ export default function Hero({ isRevealed }) {
               </span>
             </span>
           </a>
-
-          <div className={styles.availability}>
-            <span className={styles.availStatus}>
-              <span className={styles.availDot} aria-hidden="true" />
-              <span>Available for work</span>
-            </span>
-          </div>
         </div>
       </aside>
 

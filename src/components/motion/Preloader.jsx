@@ -520,11 +520,11 @@ export default function Preloader({ onRevealStart, onComplete }) {
 
             <div data-name-caption className={styles.nameCaption}>
               <span>ENGINEER</span>
-              <span className={styles.captionSep}>/</span>
+              <span className={styles.captionSep}>|</span>
               <span>DEVELOPER</span>
-              <span className={styles.captionSep}>/</span>
+              <span className={styles.captionSep}>|</span>
               <span>GRAPHIC DESIGNER</span>
-              <span className={styles.captionSep}>/</span>
+              <span className={styles.captionSep}>|</span>
               <span>FREELANCER</span>
             </div>
           </div>

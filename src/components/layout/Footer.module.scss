@@ -1,0 +1,657 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.footer {
+  position: relative;
+  width: 100%;
+  background-color: var(--color-paper);
+  padding-top: clamp(0.5rem, 1.5vw, 1.25rem);
+  overflow-x: clip;
+}
+
+.surface {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  background-color: var(--color-carbon);
+  background-image: radial-gradient(
+    rgba(244, 241, 234, 0.08) 1px,
+    transparent 1px
+  );
+  background-size: 22px 22px;
+  background-position: -1px -1px;
+  color: var(--color-paper);
+  border-radius: clamp(1.65rem, 3vw, 2.65rem) clamp(1.65rem, 3vw, 2.65rem) 0 0;
+  padding: clamp(2.5rem, 5vw, 4rem) var(--gutter) clamp(1.5rem, 3vw, 2.25rem);
+  transform-origin: bottom center;
+  will-change: transform, opacity;
+
+  /* Fine matte grain matching hero & résumé card */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -20%;
+    width: 140%;
+    height: 140%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  > * {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+.inner {
+  width: 100%;
+  max-width: 86rem;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.35rem, 3vw, 2.5rem);
+}
+
+/* ── Top Editorial Strip ── */
+.topRow {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1.15rem 1.25rem;
+  align-items: start;
+  padding-bottom: clamp(1.25rem, 2.6vw, 2rem);
+
+  @include respond-up($bp-md) {
+    gap: 1.35rem 2rem;
+  }
+
+  @include respond-up($bp-lg) {
+    grid-template-columns: minmax(0, 1.1fr) auto auto;
+    align-items: center;
+  }
+}
+
+.rule {
+  display: block;
+  width: 100%;
+  height: 1px;
+  background-color: var(--color-line-dark);
+  transform-origin: left center;
+  will-change: transform;
+}
+
+.topRule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.pitchBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.pitch {
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 1.85vw, 1.55rem);
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -0.025em;
+  color: var(--color-paper);
+}
+
+.pitchAccent {
+  color: var(--color-orange);
+}
+
+.emailLink {
+  @include meta-label;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: none;
+  color: var(--color-stone);
+  padding: 0.48rem 0.85rem;
+  margin-left: -0.85rem;
+  @include secondary-outline-hover(
+    var(--color-stone),
+    10px,
+    1.5px,
+    0.85rem,
+    0.68s,
+    var(--color-orange),
+    transparent,
+    var(--color-paper)
+  );
+  display: none;
+
+  @include respond-up($bp-md) {
+    display: inline-flex;
+  }
+}
+
+.navWrap {
+  grid-column: 1 / -1;
+
+  @include respond-up($bp-lg) {
+    grid-column: auto;
+  }
+}
+
+.navList {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 0.5rem 1.25rem;
+  list-style: none;
+
+  @include respond-up($bp-md) {
+    justify-content: flex-start;
+    width: auto;
+    gap: 1.75rem;
+  }
+
+  @include respond-up($bp-lg) {
+    gap: 1.5rem;
+  }
+}
+
+.navLink {
+  @include meta-label;
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: var(--color-stone);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  white-space: nowrap;
+  transition: color 0.25s ease;
+
+  @include respond-up($bp-sm) {
+    font-size: 0.66rem;
+    gap: 0.4rem;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--color-paper);
+
+    .navDot {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+}
+
+.navDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: var(--color-orange);
+  transform: scale(0);
+  opacity: 0;
+  transition:
+    transform 0.28s cubic-bezier(0.25, 0.85, 0.32, 1),
+    opacity 0.25s ease;
+}
+
+/* Circular Back-to-Top button with signature circular fill + arrow-up cycle */
+.topBtn {
+  grid-column: 2 / 3;
+  grid-row: 1 / 2;
+  justify-self: end;
+  width: clamp(46px, 4.2vw, 56px);
+  height: clamp(46px, 4.2vw, 56px);
+  border-radius: 50%;
+  border: 1px solid rgba(244, 241, 234, 0.24);
+  background-color: transparent;
+  color: var(--color-paper);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  @include circular-hover(var(--color-orange), var(--color-paper), 0.72s);
+  transition:
+    color 0.55s cubic-bezier(0.25, 0.85, 0.32, 1),
+    border-color 0.4s ease;
+
+  @include respond-up($bp-lg) {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--color-orange);
+
+    .topArrow {
+      @include arrow-circle-active('up');
+    }
+  }
+}
+
+.topArrow {
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  @include arrow-circle-hover('up');
+}
+
+/* ── RIDAM. Interactive Wordmark & Physics Playground ── */
+.playground {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(0.65rem, 1.5vw, 1.1rem);
+  padding: 0.65rem 0.65rem clamp(1rem, 2.2vw, 1.5rem);
+  min-height: clamp(8.25rem, 19.6vw + 4.15rem, 20.5rem);
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid transparent;
+  transition:
+    min-height 0.6s cubic-bezier(0.25, 0.85, 0.32, 1),
+    background-color 0.4s ease,
+    border-color 0.4s ease;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  @include respond-up($bp-md) {
+    padding: 0.75rem 0.85rem clamp(1.15rem, 2.2vw, 1.65rem);
+  }
+
+  &.isPhysics {
+    background-color: rgba(244, 241, 234, 0.025);
+    border-color: rgba(244, 241, 234, 0.12);
+    min-height: clamp(16.5rem, 34vw, 25rem);
+  }
+}
+
+.playgroundBar {
+  position: relative;
+  z-index: 6;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.physicsHint {
+  @include meta-label;
+  font-size: 0.54rem;
+  letter-spacing: 0.09em;
+  color: var(--color-stone);
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
+
+  @include respond-up($bp-sm) {
+    font-size: 0.58rem;
+    letter-spacing: 0.14em;
+  }
+
+  .isPhysics & {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.physicsToggle {
+  @include meta-label;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.48rem 0.88rem;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 241, 234, 0.24);
+  background-color: rgba(23, 23, 23, 0.9);
+  color: var(--color-paper);
+  backdrop-filter: blur(8px);
+  @include circular-hover(var(--color-orange), var(--color-paper), 0.55s);
+  transition:
+    color 0.55s cubic-bezier(0.25, 0.85, 0.32, 1),
+    background-color 0.35s ease,
+    border-color 0.35s ease;
+
+  @include respond-up($bp-sm) {
+    font-size: 0.6rem;
+    letter-spacing: 0.14em;
+    padding: 0.5rem 0.95rem;
+  }
+
+  /* Prevent sticky orange hover fill after tapping OFF on touch devices */
+  @media (hover: none), (pointer: coarse) {
+    &:not(.isOn):hover::before {
+      transform: translate(-50%, -50%) scale(0);
+    }
+
+    &:not(.isOn):hover {
+      border-color: rgba(244, 241, 234, 0.24);
+    }
+  }
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--color-orange);
+  }
+
+  &.isOn {
+    background-color: var(--color-orange);
+    border-color: var(--color-orange);
+    color: var(--color-paper);
+
+    .toggleDot {
+      background-color: var(--color-paper);
+      box-shadow: 0 0 0 4px rgba(244, 241, 234, 0.24);
+    }
+  }
+}
+
+.toggleDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--color-orange);
+  flex-shrink: 0;
+  transition:
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.wordmarkStack {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  margin-block: auto;
+  width: 100%;
+}
+
+.wordmarkBase,
+.wordmarkSpot,
+.wordmarkPhysics {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  font-family: var(--font-poster);
+  font-size: clamp(4.6rem, 23.5vw, 17.5rem);
+  line-height: 0.84;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  user-select: none;
+
+  @include respond-up($bp-md) {
+    font-size: clamp(7.5rem, 21vw, 17.5rem);
+  }
+}
+
+/* Normal hover mode: solid Warm White at rest + circular orange spotlight + weight/elastic ripple */
+.wordmarkBase {
+  color: var(--color-paper);
+  transition: opacity 0.25s ease;
+
+  &.isHidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+.wordmarkSpot {
+  color: var(--color-orange);
+  pointer-events: none;
+  clip-path: circle(0px at 50% 50%);
+  will-change: clip-path;
+  transition: opacity 0.2s ease;
+
+  &.isHidden {
+    opacity: 0;
+  }
+}
+
+.charMask {
+  display: inline-block;
+  padding-inline: 0.025em;
+}
+
+.hoverChar {
+  position: relative;
+  display: inline-block;
+  transform-origin: center bottom;
+  -webkit-text-stroke: 0px currentColor;
+  will-change: transform;
+  transition: -webkit-text-stroke-width 0.35s ease;
+}
+
+.charDot {
+  color: var(--color-orange);
+}
+
+/* Physics mode: real draggable colliding letter bodies */
+.wordmarkPhysics {
+  position: relative;
+  z-index: 4;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+
+  &.isVisible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.physChar {
+  display: inline-block;
+  color: var(--color-paper);
+  transform-origin: center center;
+  touch-action: none;
+  cursor: grab;
+  will-change: transform;
+  padding-inline: 0.02em;
+  transition: color 0.2s ease;
+
+  &:hover,
+  &.isDragging {
+    color: var(--color-orange);
+  }
+
+  &.isDragging {
+    cursor: grabbing;
+  }
+}
+
+.physDot {
+  color: var(--color-orange);
+}
+
+/* ── Seamless Looping Disciplines Ticker ── */
+.marqueeBand {
+  position: relative;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  overflow: hidden;
+  border-top: 1px solid var(--color-line-dark);
+  border-bottom: 1px solid var(--color-line-dark);
+  padding-block: clamp(0.85rem, 1.6vw, 1.15rem);
+  will-change: transform, opacity;
+
+  &:hover .marqueeTrack {
+    animation-play-state: paused;
+  }
+}
+
+.marqueeTrack {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: footerMarquee 22s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    justify-content: center;
+    width: 100%;
+  }
+}
+
+.marqueeGroup {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: clamp(1.25rem, 2.8vw, 2.5rem);
+  padding-right: clamp(1.25rem, 2.8vw, 2.5rem);
+
+  @media (prefers-reduced-motion: reduce) {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding-right: 0;
+
+    &[aria-hidden='true'] {
+      display: none;
+    }
+  }
+}
+
+.marqueeEntry {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+}
+
+.marqueeItem {
+  font-family: var(--font-display);
+  font-size: clamp(0.85rem, 1.35vw, 1.1rem);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-stone);
+  white-space: nowrap;
+  transition: color 0.25s ease;
+
+  &:hover {
+    color: var(--color-paper);
+  }
+}
+
+.marqueeSep {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--color-orange);
+  flex-shrink: 0;
+}
+
+@keyframes footerMarquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* ── Bottom Colophon Bar ── */
+.bottomRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.metaLeft {
+  display: inline-flex;
+  align-items: center;
+  @include meta-label;
+  font-size: 0.62rem;
+  color: var(--color-stone);
+}
+
+.socialRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  list-style: none;
+
+  @include respond-up($bp-md) {
+    gap: 1.15rem;
+  }
+}
+
+.socialLink {
+  @include meta-label;
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: var(--color-stone);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(244, 241, 234, 0.18);
+  transition:
+    color 0.25s ease,
+    border-color 0.25s ease;
+
+  @include respond-up($bp-md) {
+    width: auto;
+    height: auto;
+    border: none;
+    border-radius: 0;
+    gap: 0.25rem;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--color-orange);
+    border-color: var(--color-orange);
+  }
+}
+
+.socialIcon {
+  display: block;
+
+  @include respond-up($bp-md) {
+    display: none;
+  }
+}
+
+.socialText,
+.socialArrow {
+  display: none;
+
+  @include respond-up($bp-md) {
+    display: inline-block;
+  }
+}
