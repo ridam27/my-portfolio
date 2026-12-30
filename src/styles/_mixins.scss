@@ -99,6 +99,10 @@
     > span:last-child {
       transform: translate(0, -135%);
     }
+  } @else if $direction == 'right' {
+    > span:last-child {
+      transform: translate(-135%, 0);
+    }
   } @else {
     > span:last-child {
       transform: translate(-135%, 135%);
@@ -120,6 +124,10 @@
   @if $direction == 'down' {
     > span:first-child {
       transform: translate(0, 135%);
+    }
+  } @else if $direction == 'right' {
+    > span:first-child {
+      transform: translate(135%, 0);
     }
   } @else {
     > span:first-child {

@@ -558,13 +558,6 @@ export default function About({ isReady = true }) {
   return (
     <section id="about" ref={sectionRef} className={styles.about}>
       <div className={styles.inner}>
-        <div className={styles.metaRow}>
-          <span className={styles.eyebrow}>
-            <span className={styles.eyebrowDot} aria-hidden="true" />
-            <span>About</span>
-          </span>
-        </div>
-
         {/* Top Split: Headline LEFT | Scattered Interactive + Colliding Draggable Tags RIGHT */}
         <div className={styles.topGrid}>
           <div className={styles.headlineWrap}>

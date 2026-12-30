@@ -199,13 +199,6 @@ export default function Services({ isReady = true }) {
   return (
     <section id="services" ref={sectionRef} className={styles.services}>
       <div className={styles.inner}>
-        <div className={styles.metaRow}>
-          <span className={styles.eyebrow}>
-            <span className={styles.eyebrowDot} aria-hidden="true" />
-            <span>Services</span>
-          </span>
-        </div>
-
         <div className={styles.headerGrid}>
           <h2 data-services-head className={styles.headline}>
             What I bring to{' '}

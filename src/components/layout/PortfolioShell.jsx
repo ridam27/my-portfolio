@@ -6,6 +6,9 @@ import Preloader from '@/components/motion/Preloader';
 import Hero from '@/components/sections/Hero';
 import About from '@/components/sections/About';
 import Services from '@/components/sections/Services';
+import Resume from '@/components/sections/Resume';
+import Faq from '@/components/sections/Faq';
+import Contact from '@/components/sections/Contact';
 
 export default function PortfolioShell() {
   const [showPreloader, setShowPreloader] = useState(true);
@@ -42,6 +45,9 @@ export default function PortfolioShell() {
         <Hero isRevealed={heroRevealed} />
         <About isReady={!showPreloader} />
         <Services isReady={!showPreloader} />
+        <Resume isReady={!showPreloader} />
+        <Faq isReady={!showPreloader} />
+        <Contact isReady={!showPreloader} />
       </main>
     </>
   );

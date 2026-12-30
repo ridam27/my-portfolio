@@ -19,31 +19,6 @@
   gap: clamp(2rem, 3.8vw, 3.25rem);
 }
 
-/* ── Top Meta Bar ── */
-.metaRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--color-line-light);
-}
-
-.eyebrow {
-  @include meta-label;
-  color: var(--color-carbon);
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-}
-
-.eyebrowDot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background-color: var(--color-orange);
-}
-
 /* ── Top Split: Headline LEFT | Scattered Draggable Tags RIGHT ── */
 .topGrid {
   display: grid;
