@@ -142,7 +142,10 @@ export default function ContactHero() {
   const [location, setLocation] = useState('');
   const [website, setWebsite] = useState('');
   const [notes, setNotes] = useState('');
+  const [honeypot, setHoneypot] = useState('');
   const [errors, setErrors] = useState({});
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [submitted, setSubmitted] = useState(null);
 
   const activeProject = PROJECT_TYPES.find((p) => p.id === projectType) || null;
@@ -331,7 +334,9 @@ export default function ContactHero() {
     return lines.join('\n');
   };
 
-  const handleSend = () => {
+  const handleSend = async () => {
+    if (submitting) return;
+
     if (!validateStep(1)) {
       setStep(1);
       return;
@@ -345,20 +350,63 @@ export default function ContactHero() {
       return;
     }
 
+    setSubmitting(true);
+    setSubmitError('');
+
     const bodyText = buildBriefText();
-    const subject = `${activeProject ? activeProject.title : 'New project'} — from ${name.trim()}`;
-    const mailtoHref = `mailto:${EMAIL}?subject=${encodeURIComponent(
-      subject
-    )}&body=${encodeURIComponent(bodyText)}`;
 
-    setSubmitted({
-      name: name.trim(),
-      email: email.trim(),
-      bodyText,
-      mailtoHref,
-    });
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          services: selectedServices,
+          projectType,
+          budget,
+          launch,
+          name: name.trim(),
+          email: email.trim(),
+          location,
+          website: website.trim(),
+          notes: notes.trim(),
+          hp_token: honeypot,
+        }),
+      });
 
-    window.location.href = mailtoHref;
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok || !data.ok) {
+        if (data.errors && typeof data.errors === 'object') {
+          setErrors(data.errors);
+          if (data.errors.services) setStep(1);
+          else if (data.errors.project || data.errors.budget || data.errors.launch) {
+            setStep(2);
+          } else if (data.errors.name || data.errors.email) {
+            setStep(3);
+          }
+          return;
+        }
+
+        setSubmitError(
+          data.message ||
+            'Something went wrong while sending. Please try again or email me directly.'
+        );
+        return;
+      }
+
+      setSubmitted({
+        name: name.trim(),
+        email: email.trim(),
+        bodyText,
+        emailed: Boolean(data.emailed),
+      });
+    } catch {
+      setSubmitError(
+        'Network error while sending. Please check your connection and try again.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleCopyEmail = async () => {
@@ -389,7 +437,9 @@ export default function ContactHero() {
     setLocation('');
     setWebsite('');
     setNotes('');
+    setHoneypot('');
     setErrors({});
+    setSubmitError('');
     setBriefCopied(false);
   };
 
@@ -531,11 +581,11 @@ export default function ContactHero() {
                       <CheckIcon size={20} />
                     </span>
                     <div>
-                      <h2 className={styles.stepTitle}>Draft ready to send.</h2>
+                      <h2 className={styles.stepTitle}>Brief received.</h2>
                       <p className={styles.stepSub}>
-                        Your email app opened with your full brief pre-filled. If
-                        it didn&rsquo;t launch, copy the brief below and send it
-                        to {EMAIL}.
+                        Thanks, {submitted.name}. Your brief is saved and I
+                        will reply directly to {submitted.email} within 24
+                        hours.
                       </p>
                     </div>
                   </div>
@@ -560,39 +610,35 @@ export default function ContactHero() {
                   </dl>
 
                   <div className={styles.receiptActions}>
-                    <a
-                      href={submitted.mailtoHref}
-                      className={styles.continueBtn}
-                      data-cursor-label="MAIL"
-                    >
-                      <span>Open mail app</span>
-                      <span className={styles.continueArrow} aria-hidden="true">
-                        <span>
-                          <ArrowUpRightIcon size={14} />
-                        </span>
-                        <span>
-                          <ArrowUpRightIcon size={14} />
-                        </span>
-                      </span>
-                    </a>
-
                     <button
                       type="button"
                       onClick={handleCopyBrief}
-                      className={styles.secondaryBtn}
+                      className={styles.continueBtn}
+                      data-cursor-label={briefCopied ? 'DONE' : 'COPY'}
                     >
-                      {briefCopied ? (
-                        <CheckIcon size={13} />
-                      ) : (
-                        <CopyIcon size={13} />
-                      )}
-                      <span>{briefCopied ? 'Copied' : 'Copy brief'}</span>
+                      <span>{briefCopied ? 'Brief copied' : 'Copy brief'}</span>
+                      <span className={styles.continueArrow} aria-hidden="true">
+                        <span>
+                          {briefCopied ? (
+                            <CheckIcon size={14} />
+                          ) : (
+                            <CopyIcon size={13} />
+                          )}
+                        </span>
+                        <span>
+                          {briefCopied ? (
+                            <CheckIcon size={14} />
+                          ) : (
+                            <CopyIcon size={13} />
+                          )}
+                        </span>
+                      </span>
                     </button>
 
                     <button
                       type="button"
                       onClick={handleReset}
-                      className={styles.textResetBtn}
+                      className={styles.secondaryBtn}
                     >
                       Start over
                     </button>
@@ -633,6 +679,22 @@ export default function ContactHero() {
                         <span className={styles.progressDot} />
                       </div>
                     </div>
+                  </div>
+
+                  {/* Hidden anti-spam honeypot (non-semantic name avoids browser autofill) */}
+                  <div className={styles.honeypot} aria-hidden="true">
+                    <label htmlFor="wf-hp">Leave blank</label>
+                    <input
+                      id="wf-hp"
+                      name="hp_token"
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="new-password"
+                      data-lpignore="true"
+                      data-1p-ignore="true"
+                      value={honeypot}
+                      onChange={(e) => setHoneypot(e.target.value)}
+                    />
                   </div>
 
                   {/* Step Content */}
@@ -1001,8 +1063,8 @@ export default function ContactHero() {
                         <div className={styles.stepHeadingWrap}>
                           <h2 className={styles.stepTitle}>Review your brief</h2>
                           <p className={styles.stepSub}>
-                            Double-check everything below. Clicking send opens a
-                            pre-filled email draft to {EMAIL}.
+                            Double-check everything below. I&rsquo;ll receive
+                            your brief directly and reply within 24 hours.
                           </p>
                         </div>
 
@@ -1088,12 +1150,19 @@ export default function ContactHero() {
                     )}
                   </div>
 
+                  {submitError && (
+                    <p className={styles.submitError} role="alert">
+                      {submitError}
+                    </p>
+                  )}
+
                   {/* Persistent Wizard Footer */}
                   <div className={styles.wizardFooter}>
                     {step > 1 ? (
                       <button
                         type="button"
                         onClick={handleBack}
+                        disabled={submitting}
                         className={styles.backBtn}
                       >
                         <span className={styles.backCircle} aria-hidden="true">
@@ -1131,10 +1200,11 @@ export default function ContactHero() {
                         <button
                           type="button"
                           onClick={handleSend}
+                          disabled={submitting}
                           className={`${styles.continueBtn} ${styles.sendBtn}`}
                           data-cursor-label="SEND"
                         >
-                          <span>Send brief</span>
+                          <span>{submitting ? 'Sending...' : 'Send brief'}</span>
                           <span className={styles.continueArrow} aria-hidden="true">
                             <span>
                               <ArrowRightIcon size={14} />

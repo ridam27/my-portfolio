@@ -932,6 +932,25 @@
   }
 }
 
+/* Visually hidden anti-spam honeypot field */
+.honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.submitError {
+  margin: 0 clamp(1.25rem, 2.8vw, 2.15rem) 1rem;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-orange);
+}
+
 /* ── Persistent Wizard Footer ── */
 .wizardFooter {
   display: flex;
@@ -1022,6 +1041,11 @@
 .sendBtn {
   background-color: var(--color-orange);
   @include circular-hover(#0b0b0b, #ffffff, 0.72s);
+
+  &:disabled {
+    opacity: 0.7;
+    cursor: wait;
+  }
 }
 
 .continueArrow {
@@ -1090,20 +1114,6 @@
   &:focus-visible {
     background-color: #f1eee9;
     border-color: var(--color-carbon);
-  }
-}
-
-.textResetBtn {
-  font-family: var(--font-display);
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: #7c7770;
-  padding: 0.5rem 0.25rem;
-  transition: color 0.22s ease;
-
-  &:hover,
-  &:focus-visible {
-    color: var(--color-orange);
   }
 }
 
