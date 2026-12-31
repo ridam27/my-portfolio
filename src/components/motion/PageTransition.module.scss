@@ -1,0 +1,72 @@
+@use '../../styles/tokens' as *;
+
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  width: 100%;
+  height: 100svh;
+  pointer-events: none;
+  overflow: hidden;
+  user-select: none;
+
+  &.isActive {
+    pointer-events: auto;
+  }
+}
+
+.shutterLayer {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  width: 100%;
+  height: 100%;
+}
+
+.panel {
+  background-color: var(--color-orange);
+  transform: scaleY(0) translateZ(0);
+  transform-origin: top center;
+  backface-visibility: hidden;
+  will-change: transform;
+  border-right: 1px solid rgba(23, 23, 23, 0.04);
+
+  &:last-child {
+    border-right: none;
+  }
+}
+
+.wordLayer {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: var(--gutter);
+  pointer-events: none;
+}
+
+.wordMask {
+  overflow: hidden;
+  padding-block: 0.08em;
+}
+
+.word {
+  display: inline-block;
+  font-family: var(--font-poster);
+  font-size: clamp(4.2rem, 16vw, 13.5rem);
+  line-height: 0.88;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--color-carbon);
+  white-space: nowrap;
+  transform: translateY(115%);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.dot {
+  color: var(--color-paper);
+}

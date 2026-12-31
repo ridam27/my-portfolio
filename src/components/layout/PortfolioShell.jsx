@@ -12,16 +12,25 @@ import Contact from '@/components/sections/Contact';
 import FloatingNav from '@/components/layout/FloatingNav';
 import Footer from '@/components/layout/Footer';
 
-export default function PortfolioShell() {
-  const [showPreloader, setShowPreloader] = useState(true);
-  const [heroRevealed, setHeroRevealed] = useState(false);
+// Module-level flag: only play the full intro preloader on a fresh page load,
+// not when returning to Home via the orange page-transition shutter.
+let hasPlayedIntro = false;
 
-  // Always start fresh at the top on reload (especially on mobile browsers)
+export default function PortfolioShell() {
+  const shouldSkipIntro = () =>
+    hasPlayedIntro || (typeof window !== 'undefined' && Boolean(window.__rsSkipIntro));
+
+  const [showPreloader, setShowPreloader] = useState(() => !shouldSkipIntro());
+  const [heroRevealed, setHeroRevealed] = useState(() => shouldSkipIntro());
+
+  // Always start fresh at the top on reload (unless navigating to a section hash)
   useEffect(() => {
     if ('scrollRestoration' in window.history) {
       window.history.scrollRestoration = 'manual';
     }
-    window.scrollTo(0, 0);
+    if (!window.location.hash) {
+      window.scrollTo(0, 0);
+    }
   }, []);
 
   const handleRevealStart = useCallback(() => {
@@ -29,6 +38,7 @@ export default function PortfolioShell() {
   }, []);
 
   const handleComplete = useCallback(() => {
+    hasPlayedIntro = true;
     setShowPreloader(false);
   }, []);
 

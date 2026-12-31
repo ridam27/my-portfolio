@@ -1,3 +1,4 @@
+import PageTransition from '@/components/motion/PageTransition';
 import './globals.scss';
 
 export const metadata = {
@@ -25,6 +26,7 @@ export default function RootLayout({ children }) {
         <noscript>
           <style>{`.preloader-root { display: none !important; } body { overflow: auto !important; height: auto !important; }`}</style>
         </noscript>
+        <PageTransition />
         {children}
       </body>
     </html>

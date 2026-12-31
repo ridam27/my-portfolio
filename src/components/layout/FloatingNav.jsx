@@ -1,23 +1,24 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { ArrowRightIcon } from '@/components/ui/Icons';
 import styles from './FloatingNav.module.scss';
 
 const NAV_LINKS = [
   { href: '#work', label: 'Work' },
   { href: '#services', label: 'Services' },
-  { href: '#about', label: 'About' },
+  { href: '/about', label: 'About' },
   { href: '#contact', label: 'Contact' },
 ];
 
 export default function FloatingNav({ isReady = true, basePath = '' }) {
+  const pathname = usePathname();
   const [visible, setVisible] = useState(false);
 
   const resolveHref = (href) => {
-    if (!basePath) return href;
-    if (href === '#about') return '#top';
-    return `${basePath}${href}`;
+    if (href.startsWith('/')) return href;
+    return basePath ? `${basePath}${href}` : href;
   };
 
   useEffect(() => {
@@ -48,11 +49,12 @@ export default function FloatingNav({ isReady = true, basePath = '' }) {
     >
       <nav className={styles.navPill} aria-label="Floating navigation">
         {NAV_LINKS.map((link) => {
-          const isCurrent = Boolean(basePath) && link.href === '#about';
+          const resolved = resolveHref(link.href);
+          const isCurrent = link.href.startsWith('/') && pathname === link.href;
           return (
             <a
               key={link.href}
-              href={resolveHref(link.href)}
+              href={resolved}
               className={`${styles.navLink} ${isCurrent ? styles.isActive : ''}`}
               aria-current={isCurrent ? 'page' : undefined}
               tabIndex={tabIndex}

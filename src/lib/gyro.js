@@ -1,15 +1,22 @@
 // Shared gyroscope subscription manager across Hero, AboutHero, and Footer.
-// - Non-iOS browsers: attaches immediately on load (requires HTTPS).
+// - Non-iOS (Android Chrome / Samsung S23, etc.): attaches immediately on load
+//   (requires HTTPS). Falls back to `deviceorientationabsolute` if standard
+//   `deviceorientation` emits null or stays silent (common on some One UI builds).
 // - iOS Safari 13+: unlocks globally on the first touchend/click anywhere on
-//   the page (more reliable than pointerdown on iOS) and notifies every
-//   subscribed component at once so the user never has to tap each section.
+//   the page and broadcasts to every mounted subscriber at once.
+// - Re-binds on visibilitychange so waking the phone / returning to the tab
+//   keeps sensors active.
 
 const subscribers = new Set();
 
 let permissionState = 'unknown'; // 'unknown' | 'granted' | 'denied'
 let requesting = false;
 let windowListening = false;
+let absListening = false;
+let gotValidRelative = false;
+let absFallbackTimer = null;
 let gestureBound = false;
+let visibilityBound = false;
 
 function needsPermission() {
   return (
@@ -19,22 +26,92 @@ function needsPermission() {
   );
 }
 
-function handleDeviceOrientation(e) {
+function hasValidAngles(e) {
+  return typeof e.gamma === 'number' && typeof e.beta === 'number';
+}
+
+function stopAbsFallback() {
+  if (absFallbackTimer !== null) {
+    window.clearTimeout(absFallbackTimer);
+    absFallbackTimer = null;
+  }
+  if (absListening) {
+    absListening = false;
+    window.removeEventListener('deviceorientationabsolute', handleAbsolute);
+  }
+}
+
+function handleRelative(e) {
+  if (!hasValidAngles(e)) return;
+  if (!gotValidRelative) {
+    gotValidRelative = true;
+    stopAbsFallback();
+  }
   subscribers.forEach((fn) => fn(e));
 }
 
-function ensureWindowListener() {
-  if (windowListening || typeof window === 'undefined') return;
-  windowListening = true;
-  window.addEventListener('deviceorientation', handleDeviceOrientation, {
-    passive: true,
-  });
+function handleAbsolute(e) {
+  if (gotValidRelative || !hasValidAngles(e)) return;
+  subscribers.forEach((fn) => fn(e));
 }
 
-function removeWindowListenerIfIdle() {
-  if (!windowListening || subscribers.size > 0) return;
-  windowListening = false;
-  window.removeEventListener('deviceorientation', handleDeviceOrientation);
+function handleVisibilityChange() {
+  if (document.visibilityState !== 'visible') return;
+  if (subscribers.size === 0 || permissionState !== 'granted') return;
+  // Re-attach on Android/One UI when returning from background or lock screen
+  removeWindowListeners();
+  ensureWindowListeners();
+}
+
+function ensureWindowListeners() {
+  if (typeof window === 'undefined') return;
+
+  if (!windowListening) {
+    windowListening = true;
+    window.addEventListener('deviceorientation', handleRelative, {
+      passive: true,
+    });
+  }
+
+  if (
+    !gotValidRelative &&
+    !absListening &&
+    absFallbackTimer === null &&
+    'ondeviceorientationabsolute' in window
+  ) {
+    absFallbackTimer = window.setTimeout(() => {
+      absFallbackTimer = null;
+      if (!gotValidRelative && subscribers.size > 0 && !absListening) {
+        absListening = true;
+        window.addEventListener('deviceorientationabsolute', handleAbsolute, {
+          passive: true,
+        });
+      }
+    }, 450);
+  }
+
+  if (!visibilityBound) {
+    visibilityBound = true;
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+  }
+}
+
+function removeWindowListeners() {
+  if (windowListening) {
+    windowListening = false;
+    window.removeEventListener('deviceorientation', handleRelative);
+  }
+  stopAbsFallback();
+}
+
+function removeAllIfIdle() {
+  if (subscribers.size > 0) return;
+  removeWindowListeners();
+  if (visibilityBound) {
+    visibilityBound = false;
+    document.removeEventListener('visibilitychange', handleVisibilityChange);
+  }
+  unbindGestureListeners();
 }
 
 function unbindGestureListeners() {
@@ -52,13 +129,13 @@ async function requestGyroPermission() {
     if (result === 'granted') {
       permissionState = 'granted';
       unbindGestureListeners();
-      if (subscribers.size > 0) ensureWindowListener();
+      if (subscribers.size > 0) ensureWindowListeners();
     } else {
       permissionState = 'denied';
       unbindGestureListeners();
     }
   } catch {
-    // Keep gesture listeners alive if Safari rejected a non-qualifying touch
+    // Keep gesture listeners active if the browser rejected a non-qualifying touch
   } finally {
     requesting = false;
   }
@@ -67,7 +144,6 @@ async function requestGyroPermission() {
 function bindGestureListeners() {
   if (gestureBound || typeof window === 'undefined') return;
   gestureBound = true;
-  // iOS Safari reliably honors requestPermission() inside touchend & click
   window.addEventListener('touchend', requestGyroPermission, {
     capture: true,
     passive: true,
@@ -76,6 +152,16 @@ function bindGestureListeners() {
     capture: true,
     passive: true,
   });
+}
+
+export function isCoarseInput() {
+  if (typeof window === 'undefined') return false;
+  return (
+    window.matchMedia('(pointer: coarse)').matches ||
+    window.matchMedia('(any-pointer: coarse)').matches ||
+    'ontouchstart' in window ||
+    navigator.maxTouchPoints > 0
+  );
 }
 
 export function subscribeGyro(callback) {
@@ -90,14 +176,13 @@ export function subscribeGyro(callback) {
 
   if (!needsPermission() || permissionState === 'granted') {
     permissionState = 'granted';
-    ensureWindowListener();
+    ensureWindowListeners();
   } else if (permissionState === 'unknown') {
     bindGestureListeners();
   }
 
   return () => {
     subscribers.delete(callback);
-    removeWindowListenerIfIdle();
-    if (subscribers.size === 0) unbindGestureListeners();
+    removeAllIfIdle();
   };
 }

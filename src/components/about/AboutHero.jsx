@@ -8,7 +8,7 @@ import {
   ArrowRightIcon,
   ArrowUpRightIcon,
 } from '@/components/ui/Icons';
-import { subscribeGyro } from '@/lib/gyro';
+import { isCoarseInput, subscribeGyro } from '@/lib/gyro';
 import styles from './AboutHero.module.scss';
 
 const PORTRAIT_SRC = '/images/ridam-portrait.webp';
@@ -213,10 +213,7 @@ export default function AboutHero() {
     if (!hero || !slab || !rig || !echoBack || !echoFront) return undefined;
 
     const finePointer = window.matchMedia('(pointer: fine)').matches;
-    const coarsePointer =
-      window.matchMedia('(pointer: coarse)').matches ||
-      'ontouchstart' in window ||
-      navigator.maxTouchPoints > 0;
+    const coarsePointer = isCoarseInput();
     const reducedMotion = window.matchMedia(
       '(prefers-reduced-motion: reduce)'
     ).matches;

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ArrowDownIcon, ArrowUpRightIcon } from '@/components/ui/Icons';
-import { subscribeGyro } from '@/lib/gyro';
+import { isCoarseInput, subscribeGyro } from '@/lib/gyro';
 import styles from './Hero.module.scss';
 
 // Optimized WebP assets generated from public/images/ridam-portrait.png
@@ -17,7 +17,7 @@ const GRID_LINES = Array.from({ length: 8 }, (_, i) => i);
 
 const NAV_LINKS = [
   { href: '#work', label: 'Work' },
-  { href: '#about', label: 'About' },
+  { href: '/about', label: 'About' },
   { href: '#services', label: 'Services' },
   { href: '#contact', label: 'Contact' },
 ];
@@ -233,6 +233,8 @@ export default function Hero({ isRevealed }) {
       wordY(ny * -14 * strength);
     };
 
+    const cleanups = [];
+
     // ── Desktop: Cursor-following tilt + rim glow ──
     if (finePointer) {
       const handleMove = (e) => {
@@ -284,62 +286,61 @@ export default function Hero({ isRevealed }) {
       stage.addEventListener('pointermove', handleMove, { passive: true });
       stage.addEventListener('pointerleave', handleLeave);
 
-      return () => {
+      cleanups.push(() => {
         stage.removeEventListener('pointerenter', handleEnter);
         stage.removeEventListener('pointermove', handleMove);
         stage.removeEventListener('pointerleave', handleLeave);
-      };
+      });
     }
 
     // ── Mobile / Tablet: Shared gyroscope depth parallax ──
-    const coarsePointer =
-      window.matchMedia('(pointer: coarse)').matches ||
-      'ontouchstart' in window ||
-      navigator.maxTouchPoints > 0;
-    if (!coarsePointer) return undefined;
+    // Runs independently of finePointer so Android/Samsung devices always attach
+    if (isCoarseInput()) {
+      let baseGamma = null;
+      let baseBeta = null;
 
-    let baseGamma = null;
-    let baseBeta = null;
+      const resetCalibration = () => {
+        baseGamma = null;
+        baseBeta = null;
+      };
 
-    const resetCalibration = () => {
-      baseGamma = null;
-      baseBeta = null;
-    };
+      const unsubscribe = subscribeGyro((e) => {
+        if (!canTiltRef.current) return;
+        if (typeof e.gamma !== 'number' || typeof e.beta !== 'number') return;
 
-    const unsubscribe = subscribeGyro((e) => {
-      if (!canTiltRef.current) return;
-      if (typeof e.gamma !== 'number' || typeof e.beta !== 'number') return;
+        // Auto-calibrate to the user's natural resting hold angle
+        if (baseGamma === null || baseBeta === null) {
+          baseGamma = e.gamma;
+          baseBeta = e.beta;
+        }
 
-      // Auto-calibrate to the user's natural resting hold angle
-      if (baseGamma === null || baseBeta === null) {
-        baseGamma = e.gamma;
-        baseBeta = e.beta;
-      }
+        const nx = clamp(e.gamma - baseGamma, -22, 22) / 44;
+        const ny = clamp(e.beta - baseBeta, -18, 18) / 36;
 
-      const nx = clamp(e.gamma - baseGamma, -22, 22) / 44;
-      const ny = clamp(e.beta - baseBeta, -18, 18) / 36;
+        applyDepth(nx, ny, 0.85);
 
-      applyDepth(nx, ny, 0.85);
+        if (glow) {
+          glow.style.setProperty('--glow-x', `${(nx + 0.5) * 100}%`);
+          glow.style.setProperty('--glow-y', `${(ny + 0.5) * 100}%`);
+          glow.style.setProperty('--glow-opacity', '0.85');
+        }
 
-      if (glow) {
-        glow.style.setProperty('--glow-x', `${(nx + 0.5) * 100}%`);
-        glow.style.setProperty('--glow-y', `${(ny + 0.5) * 100}%`);
-        glow.style.setProperty('--glow-opacity', '0.85');
-      }
+        if (stageGlow) {
+          stageGlow.style.setProperty('--glow-x', `${(nx + 0.5) * 100}%`);
+          stageGlow.style.setProperty('--glow-y', `${(ny + 0.5) * 100}%`);
+          stageGlow.style.setProperty('--stage-glow-opacity', '0.8');
+        }
+      });
 
-      if (stageGlow) {
-        stageGlow.style.setProperty('--glow-x', `${(nx + 0.5) * 100}%`);
-        stageGlow.style.setProperty('--glow-y', `${(ny + 0.5) * 100}%`);
-        stageGlow.style.setProperty('--stage-glow-opacity', '0.8');
-      }
-    });
+      window.addEventListener('orientationchange', resetCalibration);
 
-    window.addEventListener('orientationchange', resetCalibration);
+      cleanups.push(() => {
+        unsubscribe();
+        window.removeEventListener('orientationchange', resetCalibration);
+      });
+    }
 
-    return () => {
-      unsubscribe();
-      window.removeEventListener('orientationchange', resetCalibration);
-    };
+    return () => cleanups.forEach((fn) => fn());
   }, []);
 
   return (

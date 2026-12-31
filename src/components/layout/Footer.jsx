@@ -10,7 +10,7 @@ import {
   LinkedInIcon,
   LeetCodeIcon,
 } from '@/components/ui/Icons';
-import { subscribeGyro } from '@/lib/gyro';
+import { isCoarseInput, subscribeGyro } from '@/lib/gyro';
 import styles from './Footer.module.scss';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -291,6 +291,8 @@ export default function Footer({ isReady = true, basePath = '' }) {
       spot.style.clipPath = 'circle(0px at 50% 50%)';
     };
 
+    const cleanups = [];
+
     // ── Desktop: Cursor spotlight + elastic ripple ──
     if (finePointer) {
       const localSpot = (e) => {
@@ -318,78 +320,84 @@ export default function Footer({ isReady = true, basePath = '' }) {
       stage.addEventListener('pointermove', handleMove, { passive: true });
       stage.addEventListener('pointerleave', resetEffect);
 
-      return () => {
+      cleanups.push(() => {
         stage.removeEventListener('pointerenter', handleEnter);
         stage.removeEventListener('pointermove', handleMove);
         stage.removeEventListener('pointerleave', resetEffect);
-        cleanupVisuals();
-      };
+      });
     }
 
     // ── Mobile / Tablet: Shared gyroscope spotlight + elastic ripple ──
-    let inView = false;
-    let baseGamma = null;
-    let baseBeta = null;
+    // Runs independently of finePointer so Android/Samsung devices always attach
+    if (isCoarseInput()) {
+      let inView = false;
+      let baseGamma = null;
+      let baseBeta = null;
 
-    const resetCalibration = () => {
-      baseGamma = null;
-      baseBeta = null;
-    };
+      const resetCalibration = () => {
+        baseGamma = null;
+        baseBeta = null;
+      };
 
-    const unsubscribe = subscribeGyro((e) => {
-      if (!inView || spot.offsetWidth === 0) return;
-      if (typeof e.gamma !== 'number' || typeof e.beta !== 'number') return;
+      const unsubscribe = subscribeGyro((e) => {
+        if (!inView || spot.offsetWidth === 0) return;
+        if (typeof e.gamma !== 'number' || typeof e.beta !== 'number') return;
 
-      if (baseGamma === null || baseBeta === null) {
-        baseGamma = e.gamma;
-        baseBeta = e.beta;
-      }
+        if (baseGamma === null || baseBeta === null) {
+          baseGamma = e.gamma;
+          baseBeta = e.beta;
+        }
 
-      const nx = clamp(e.gamma - baseGamma, -20, 20) / 40;
-      const ny = clamp(e.beta - baseBeta, -16, 16) / 32;
-      const localX = (nx + 0.5) * spot.offsetWidth;
-      const localY = (ny + 0.5) * spot.offsetHeight;
+        const nx = clamp(e.gamma - baseGamma, -20, 20) / 40;
+        const ny = clamp(e.beta - baseBeta, -16, 16) / 32;
+        const localX = (nx + 0.5) * spot.offsetWidth;
+        const localY = (ny + 0.5) * spot.offsetHeight;
 
-      if (pos.r < 5) {
-        pos.x = localX;
-        pos.y = localY;
-        syncClip();
+        if (pos.r < 5) {
+          pos.x = localX;
+          pos.y = localY;
+          syncClip();
+        } else {
+          xSpot(localX);
+          ySpot(localY);
+        }
+        rSpot(getRadius());
+
+        const spotRect = spot.getBoundingClientRect();
+        applyRipple(spotRect.left + localX);
+      });
+
+      const viewObserver =
+        typeof IntersectionObserver !== 'undefined'
+          ? new IntersectionObserver(
+              ([entry]) => {
+                inView = entry.isIntersecting;
+                if (!inView) {
+                  resetCalibration();
+                  resetEffect();
+                }
+              },
+              { threshold: 0.1 }
+            )
+          : null;
+
+      if (viewObserver) {
+        viewObserver.observe(stage);
       } else {
-        xSpot(localX);
-        ySpot(localY);
+        inView = true;
       }
-      rSpot(getRadius());
 
-      const spotRect = spot.getBoundingClientRect();
-      applyRipple(spotRect.left + localX);
-    });
+      window.addEventListener('orientationchange', resetCalibration);
 
-    const viewObserver =
-      typeof IntersectionObserver !== 'undefined'
-        ? new IntersectionObserver(
-            ([entry]) => {
-              inView = entry.isIntersecting;
-              if (!inView) {
-                resetCalibration();
-                resetEffect();
-              }
-            },
-            { threshold: 0.1 }
-          )
-        : null;
-
-    if (viewObserver) {
-      viewObserver.observe(stage);
-    } else {
-      inView = true;
+      cleanups.push(() => {
+        if (viewObserver) viewObserver.disconnect();
+        unsubscribe();
+        window.removeEventListener('orientationchange', resetCalibration);
+      });
     }
 
-    window.addEventListener('orientationchange', resetCalibration);
-
     return () => {
-      if (viewObserver) viewObserver.disconnect();
-      unsubscribe();
-      window.removeEventListener('orientationchange', resetCalibration);
+      cleanups.forEach((fn) => fn());
       cleanupVisuals();
     };
   }, [physicsOn]);
