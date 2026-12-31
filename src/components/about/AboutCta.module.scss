@@ -1,0 +1,394 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.section {
+  position: relative;
+  width: 100%;
+  background-color: var(--color-paper);
+  padding: clamp(1rem, 2.5vw, 2rem) var(--gutter) clamp(2rem, 4.5vw, 3.5rem);
+  overflow-x: clip;
+}
+
+.inner {
+  width: 100%;
+  max-width: 88rem;
+  margin-inline: auto;
+}
+
+/* ── Interactive Two-Part Split Grid (Desktop Accordion Expand on Hover) ── */
+.dualGrid {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.85rem, 1.8vw, 1.25rem);
+
+  @include respond-up($bp-lg) {
+    flex-direction: row;
+    align-items: stretch;
+    min-height: clamp(24rem, 36vw, 30rem);
+
+    &:hover .card {
+      flex: 0.9;
+    }
+
+    &:hover .card:hover {
+      flex: 1.18;
+    }
+  }
+}
+
+.card {
+  position: relative;
+  overflow: hidden;
+  flex: 1;
+  min-width: 0;
+  border-radius: clamp(1.35rem, 2.4vw, 2rem);
+  padding: clamp(1.45rem, 3.6vw, 3rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(1.75rem, 3.2vw, 2.5rem);
+  transition: flex 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Subtle matte print grain */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -20%;
+    width: 140%;
+    height: 140%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  > *:not(.watermarkDark):not(.watermarkLight) {
+    position: relative;
+    z-index: 1;
+  }
+
+  &:hover {
+    .watermarkDark,
+    .watermarkLight {
+      transform: translate3d(-12px, 0, 0);
+    }
+  }
+}
+
+.freelanceCard {
+  background-color: var(--color-orange);
+  color: var(--color-paper);
+}
+
+.roleCard {
+  background-color: var(--color-carbon);
+  background-image: radial-gradient(
+    rgba(244, 241, 234, 0.085) 1px,
+    transparent 1px
+  );
+  background-size: 22px 22px;
+  background-position: -1px -1px;
+  color: var(--color-paper);
+}
+
+.watermarkDark,
+.watermarkLight {
+  position: absolute;
+  right: clamp(0.4rem, 1.5vw, 1.25rem);
+  bottom: clamp(-1.35rem, -1.5vw, -0.45rem);
+  font-family: var(--font-poster);
+  font-size: clamp(5.2rem, 11vw, 9.75rem);
+  line-height: 0.82;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+  transition: transform 0.65s cubic-bezier(0.25, 0.85, 0.32, 1);
+}
+
+.watermarkDark {
+  color: var(--color-carbon);
+  opacity: 0.095;
+}
+
+.watermarkLight {
+  color: var(--color-paper);
+  opacity: 0.055;
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(0.95rem, 1.8vw, 1.35rem);
+}
+
+.headline {
+  font-family: var(--font-display);
+  font-size: clamp(1.85rem, 3.3vw, 3.1rem);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.038em;
+  color: var(--color-paper);
+  max-width: 18ch;
+  text-wrap: balance;
+}
+
+.accentCarbon {
+  color: var(--color-carbon);
+}
+
+.accentOrange {
+  color: var(--color-orange);
+}
+
+.copyLight,
+.copyMuted {
+  font-family: var(--font-body);
+  font-size: clamp(0.92rem, 1.1vw, 1.02rem);
+  line-height: 1.62;
+  max-width: 40ch;
+}
+
+.copyLight {
+  color: rgba(244, 241, 234, 0.92);
+}
+
+.copyMuted {
+  color: var(--color-stone);
+}
+
+.stackList {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding-top: 0.25rem;
+}
+
+.stackItem {
+  @include meta-label;
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--color-stone);
+  padding: 0.38rem 0.68rem;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 241, 234, 0.16);
+  background-color: rgba(244, 241, 234, 0.04);
+}
+
+.cardFooter {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.1rem, 2vw, 1.45rem);
+}
+
+.ruleLight,
+.ruleDark {
+  display: block;
+  width: 100%;
+  height: 1px;
+}
+
+.ruleLight {
+  background-color: rgba(244, 241, 234, 0.3);
+}
+
+.ruleDark {
+  background-color: var(--color-line-dark);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+
+  @include respond-up($bp-sm) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+  }
+}
+
+/* Primary button — Freelance card (Carbon pill -> Paper fill) */
+.btnCarbon {
+  @include meta-label;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  height: 42px;
+  padding: 0 0.32rem 0 0.75rem;
+  border-radius: 999px;
+  background-color: var(--color-carbon);
+  color: var(--color-paper);
+  font-size: 0.55rem;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  white-space: nowrap;
+  @include circular-hover(var(--color-paper), var(--color-carbon), 0.72s);
+
+  @include respond-up($bp-sm) {
+    height: 46px;
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    gap: 0.72rem;
+    padding: 0 0.42rem 0 1.2rem;
+    justify-content: center;
+  }
+
+  &:hover,
+  &:focus-visible {
+    .arrowOrange {
+      @include arrow-circle-active('right', var(--color-orange));
+      color: var(--color-paper);
+    }
+  }
+}
+
+.arrowOrange {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background-color: var(--color-orange);
+  color: var(--color-paper);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  @include arrow-circle-hover('right');
+
+  @include respond-up($bp-sm) {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+/* Primary button — Full-Time Role card (Orange pill -> Paper fill) */
+.btnOrange {
+  @include meta-label;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  height: 42px;
+  padding: 0 0.32rem 0 0.75rem;
+  border-radius: 999px;
+  background-color: var(--color-orange);
+  color: var(--color-paper);
+  font-size: 0.55rem;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  white-space: nowrap;
+  @include circular-hover(var(--color-paper), var(--color-carbon), 0.72s);
+
+  @include respond-up($bp-sm) {
+    height: 46px;
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    gap: 0.72rem;
+    padding: 0 0.42rem 0 1.2rem;
+    justify-content: center;
+  }
+
+  &:hover,
+  &:focus-visible {
+    .arrowPaper {
+      @include arrow-circle-active('down', var(--color-orange));
+      color: var(--color-paper);
+    }
+  }
+}
+
+.arrowPaper {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background-color: var(--color-paper);
+  color: var(--color-orange);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  @include arrow-circle-hover('down');
+
+  @include respond-up($bp-sm) {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+/* Secondary — Copy email pill (exact matching height & baseline) */
+.copyBtn {
+  @include meta-label;
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  height: 42px;
+  padding: 0 0.6rem;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 241, 234, 0.42);
+  background-color: rgba(23, 23, 23, 0.14);
+  color: var(--color-paper);
+  white-space: nowrap;
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease;
+
+  @include respond-up($bp-sm) {
+    height: 46px;
+    font-size: 0.64rem;
+    letter-spacing: 0.1em;
+    padding: 0 1.15rem;
+    gap: 0.45rem;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background-color: rgba(23, 23, 23, 0.28);
+    border-color: var(--color-paper);
+  }
+
+  &.isCopied {
+    background-color: var(--color-paper);
+    border-color: var(--color-paper);
+    color: var(--color-carbon);
+  }
+}
+
+/* Secondary — View resume in browser outline link (exact matching height & baseline) */
+.viewLink {
+  @include meta-label;
+  font-size: 0.55rem;
+  letter-spacing: 0.05em;
+  gap: 0.3rem;
+  font-weight: 700;
+  color: var(--color-paper);
+  height: 42px;
+  padding: 0 0.5rem;
+  white-space: nowrap;
+  @include secondary-outline-hover(
+    var(--color-stone),
+    12px,
+    1.5px,
+    0.5rem,
+    0.68s,
+    var(--color-orange),
+    transparent,
+    var(--color-orange)
+  );
+
+  @include respond-up($bp-sm) {
+    height: 46px;
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    gap: 0.45rem;
+    padding: 0 1.05rem;
+  }
+}

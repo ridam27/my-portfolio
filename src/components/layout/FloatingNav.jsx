@@ -11,8 +11,14 @@ const NAV_LINKS = [
   { href: '#contact', label: 'Contact' },
 ];
 
-export default function FloatingNav({ isReady = true }) {
+export default function FloatingNav({ isReady = true, basePath = '' }) {
   const [visible, setVisible] = useState(false);
+
+  const resolveHref = (href) => {
+    if (!basePath) return href;
+    if (href === '#about') return '#top';
+    return `${basePath}${href}`;
+  };
 
   useEffect(() => {
     if (!isReady) return undefined;
@@ -41,20 +47,24 @@ export default function FloatingNav({ isReady = true }) {
       aria-hidden={!visible}
     >
       <nav className={styles.navPill} aria-label="Floating navigation">
-        {NAV_LINKS.map((link) => (
-          <a
-            key={link.href}
-            href={link.href}
-            className={styles.navLink}
-            tabIndex={tabIndex}
-          >
-            {link.label}
-          </a>
-        ))}
+        {NAV_LINKS.map((link) => {
+          const isCurrent = Boolean(basePath) && link.href === '#about';
+          return (
+            <a
+              key={link.href}
+              href={resolveHref(link.href)}
+              className={`${styles.navLink} ${isCurrent ? styles.isActive : ''}`}
+              aria-current={isCurrent ? 'page' : undefined}
+              tabIndex={tabIndex}
+            >
+              {link.label}
+            </a>
+          );
+        })}
       </nav>
 
       <a
-        href="#contact"
+        href={resolveHref('#contact')}
         className={styles.ctaPill}
         data-cursor-theme="accent"
         data-cursor-label="TALK"

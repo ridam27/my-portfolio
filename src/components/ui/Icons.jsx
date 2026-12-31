@@ -47,6 +47,15 @@ export function ArrowRightIcon({ size = 14, className }) {
   );
 }
 
+export function ArrowLeftIcon({ size = 14, className }) {
+  return (
+    <svg {...baseProps} width={size} height={size} className={className}>
+      <path d="M12.75 8H3.75" />
+      <path d="M7.5 4L3.5 8L7.5 12" />
+    </svg>
+  );
+}
+
 export function CopyIcon({ size = 14, className }) {
   return (
     <svg {...baseProps} width={size} height={size} className={className}>
@@ -108,6 +117,55 @@ export function LeetCodeIcon({ size = 18, className }) {
       focusable="false"
     >
       <path d="M13.48 2.13a1.15 1.15 0 0 1 1.62 0l.4.4a1.15 1.15 0 0 1 0 1.63l-2.37 2.38 3.63 3.63a1.15 1.15 0 1 1-1.62 1.63l-3.63-3.64-4.23 4.24a2.86 2.86 0 0 0 0 4.04l2.73 2.74a2.86 2.86 0 0 0 4.04 0l2.74-2.74a1.15 1.15 0 0 1 1.62 1.63l-2.73 2.74a5.16 5.16 0 0 1-7.3 0l-2.73-2.74a5.16 5.16 0 0 1 0-7.3l7.83-7.86zm-2.3 10.6h8.7a1.15 1.15 0 1 1 0 2.3h-8.7a1.15 1.15 0 1 1 0-2.3z" />
+    </svg>
+  );
+}
+
+/* Display icons for Standards section (sleek architectural stroke at large scale) */
+const displayProps = {
+  viewBox: '0 0 48 48',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 2,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+  'aria-hidden': true,
+  focusable: 'false',
+};
+
+export function ClarityIcon({ size = 84, className }) {
+  return (
+    <svg {...displayProps} width={size} height={size} className={className}>
+      <path d="M4 24s7.5-13 20-13 20 13 20 13-7.5 13-20 13S4 24 4 24Z" />
+      <circle cx="24" cy="24" r="6.5" />
+      <circle cx="24" cy="24" r="1.5" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+export function PrecisionIcon({ size = 84, className }) {
+  return (
+    <svg {...displayProps} width={size} height={size} className={className}>
+      <circle cx="24" cy="24" r="14" />
+      <circle cx="24" cy="24" r="5" />
+      <path d="M24 5v7M24 36v7M5 24h7M36 24h7" />
+    </svg>
+  );
+}
+
+export function ResilienceIcon({ size = 84, className }) {
+  return (
+    <svg {...displayProps} width={size} height={size} className={className}>
+      <path d="M24 5L8 11.5v11.7c0 10 6.8 16.9 16 19.8 9.2-2.9 16-9.8 16-19.8V11.5L24 5Z" />
+      <path d="M17.5 24.5l4.5 4.5 9-9.5" />
+    </svg>
+  );
+}
+
+export function SpeedIcon({ size = 84, className }) {
+  return (
+    <svg {...displayProps} width={size} height={size} className={className}>
+      <path d="M27.5 5L11 26.5h12.5L20.5 43 37 21.5H24.5L27.5 5Z" />
     </svg>
   );
 }

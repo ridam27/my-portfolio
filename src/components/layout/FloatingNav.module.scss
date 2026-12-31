@@ -82,7 +82,8 @@
   transition: color 0.25s ease;
 
   &:hover,
-  &:focus-visible {
+  &:focus-visible,
+  &.isActive {
     color: var(--color-orange);
   }
 }

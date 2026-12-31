@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ArrowDownIcon, ArrowUpRightIcon } from '@/components/ui/Icons';
+import { subscribeGyro } from '@/lib/gyro';
 import styles from './Hero.module.scss';
 
 // Optimized WebP assets generated from public/images/ridam-portrait.png
@@ -290,16 +291,22 @@ export default function Hero({ isRevealed }) {
       };
     }
 
-    // ── Mobile / Tablet: Gyroscope (DeviceOrientation) depth parallax ──
-    if (typeof window.DeviceOrientationEvent === 'undefined') {
-      return undefined;
-    }
+    // ── Mobile / Tablet: Shared gyroscope depth parallax ──
+    const coarsePointer =
+      window.matchMedia('(pointer: coarse)').matches ||
+      'ontouchstart' in window ||
+      navigator.maxTouchPoints > 0;
+    if (!coarsePointer) return undefined;
 
     let baseGamma = null;
     let baseBeta = null;
-    let gyroListening = false;
 
-    const handleOrientation = (e) => {
+    const resetCalibration = () => {
+      baseGamma = null;
+      baseBeta = null;
+    };
+
+    const unsubscribe = subscribeGyro((e) => {
       if (!canTiltRef.current) return;
       if (typeof e.gamma !== 'number' || typeof e.beta !== 'number') return;
 
@@ -309,12 +316,8 @@ export default function Hero({ isRevealed }) {
         baseBeta = e.beta;
       }
 
-      const deltaGamma = clamp(e.gamma - baseGamma, -22, 22);
-      const deltaBeta = clamp(e.beta - baseBeta, -18, 18);
-
-      // Normalize to roughly -0.5..0.5 matching the cursor math
-      const nx = deltaGamma / 44;
-      const ny = deltaBeta / 36;
+      const nx = clamp(e.gamma - baseGamma, -22, 22) / 44;
+      const ny = clamp(e.beta - baseBeta, -18, 18) / 36;
 
       applyDepth(nx, ny, 0.85);
 
@@ -329,49 +332,13 @@ export default function Hero({ isRevealed }) {
         stageGlow.style.setProperty('--glow-y', `${(ny + 0.5) * 100}%`);
         stageGlow.style.setProperty('--stage-glow-opacity', '0.8');
       }
-    };
+    });
 
-    const resetCalibration = () => {
-      baseGamma = null;
-      baseBeta = null;
-    };
-
-    const startGyro = () => {
-      if (gyroListening) return;
-      gyroListening = true;
-      window.addEventListener('deviceorientation', handleOrientation, {
-        passive: true,
-      });
-      window.addEventListener('orientationchange', resetCalibration);
-    };
-
-    const needsPermission =
-      typeof window.DeviceOrientationEvent.requestPermission === 'function';
-
-    const handleFirstTap = async () => {
-      try {
-        const result = await window.DeviceOrientationEvent.requestPermission();
-        if (result === 'granted') {
-          startGyro();
-        }
-      } catch {
-        // Silently ignore if dismissed or unsupported on this origin
-      }
-    };
-
-    if (needsPermission) {
-      // iOS Safari 13+ requires permission inside a user gesture
-      stage.addEventListener('pointerdown', handleFirstTap, { once: true });
-    } else {
-      startGyro();
-    }
+    window.addEventListener('orientationchange', resetCalibration);
 
     return () => {
-      stage.removeEventListener('pointerdown', handleFirstTap);
-      if (gyroListening) {
-        window.removeEventListener('deviceorientation', handleOrientation);
-        window.removeEventListener('orientationchange', resetCalibration);
-      }
+      unsubscribe();
+      window.removeEventListener('orientationchange', resetCalibration);
     };
   }, []);
 

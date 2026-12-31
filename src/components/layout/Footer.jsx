@@ -10,6 +10,7 @@ import {
   LinkedInIcon,
   LeetCodeIcon,
 } from '@/components/ui/Icons';
+import { subscribeGyro } from '@/lib/gyro';
 import styles from './Footer.module.scss';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -47,7 +48,7 @@ function MarqueeGroup({ hidden = false }) {
   );
 }
 
-export default function Footer({ isReady = true }) {
+export default function Footer({ isReady = true, basePath = '' }) {
   const footerRef = useRef(null);
   const stageRef = useRef(null);
   const barRef = useRef(null);
@@ -325,17 +326,17 @@ export default function Footer({ isReady = true }) {
       };
     }
 
-    // ── Mobile / Tablet: Gyroscope spotlight + elastic ripple ──
-    if (typeof window.DeviceOrientationEvent === 'undefined') {
-      return undefined;
-    }
-
+    // ── Mobile / Tablet: Shared gyroscope spotlight + elastic ripple ──
     let inView = false;
     let baseGamma = null;
     let baseBeta = null;
-    let gyroListening = false;
 
-    const handleOrientation = (e) => {
+    const resetCalibration = () => {
+      baseGamma = null;
+      baseBeta = null;
+    };
+
+    const unsubscribe = subscribeGyro((e) => {
       if (!inView || spot.offsetWidth === 0) return;
       if (typeof e.gamma !== 'number' || typeof e.beta !== 'number') return;
 
@@ -361,21 +362,7 @@ export default function Footer({ isReady = true }) {
 
       const spotRect = spot.getBoundingClientRect();
       applyRipple(spotRect.left + localX);
-    };
-
-    const resetCalibration = () => {
-      baseGamma = null;
-      baseBeta = null;
-    };
-
-    const startGyro = () => {
-      if (gyroListening) return;
-      gyroListening = true;
-      window.addEventListener('deviceorientation', handleOrientation, {
-        passive: true,
-      });
-      window.addEventListener('orientationchange', resetCalibration);
-    };
+    });
 
     const viewObserver =
       typeof IntersectionObserver !== 'undefined'
@@ -397,34 +384,12 @@ export default function Footer({ isReady = true }) {
       inView = true;
     }
 
-    const needsPermission =
-      typeof window.DeviceOrientationEvent.requestPermission === 'function';
-
-    const handleFirstTap = async () => {
-      try {
-        const result = await window.DeviceOrientationEvent.requestPermission();
-        if (result === 'granted') {
-          startGyro();
-        }
-      } catch {
-        // Silently ignore if dismissed or unsupported on this origin
-      }
-    };
-
-    if (needsPermission) {
-      // iOS Safari 13+ requires permission inside a user gesture
-      footer.addEventListener('pointerdown', handleFirstTap, { once: true });
-    } else {
-      startGyro();
-    }
+    window.addEventListener('orientationchange', resetCalibration);
 
     return () => {
       if (viewObserver) viewObserver.disconnect();
-      footer.removeEventListener('pointerdown', handleFirstTap);
-      if (gyroListening) {
-        window.removeEventListener('deviceorientation', handleOrientation);
-        window.removeEventListener('orientationchange', resetCalibration);
-      }
+      unsubscribe();
+      window.removeEventListener('orientationchange', resetCalibration);
       cleanupVisuals();
     };
   }, [physicsOn]);
@@ -743,7 +708,10 @@ export default function Footer({ isReady = true }) {
               <ul className={styles.navList}>
                 {NAV_LINKS.map((link) => (
                   <li key={link.href} data-footer-nav>
-                    <a href={link.href} className={styles.navLink}>
+                    <a
+                      href={basePath ? `${basePath}${link.href}` : link.href}
+                      className={styles.navLink}
+                    >
                       <span className={styles.navDot} aria-hidden="true" />
                       <span>{link.label}</span>
                     </a>
