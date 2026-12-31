@@ -31,16 +31,18 @@ export default function PageTransition() {
   const pathname = usePathname();
 
   const rootRef = useRef(null);
-  const panelRefs = useRef([]);
+  const paperPanelRefs = useRef([]);
+  const orangePanelRefs = useRef([]);
   const wordRef = useRef(null);
   const busyRef = useRef(false);
   const waitingRef = useRef(null);
+  const holdTimerRef = useRef(null);
   const revealFnRef = useRef(null);
 
   const [label, setLabel] = useState('HOME');
   const [active, setActive] = useState(false);
 
-  // Trigger reveal once Next.js mounts the destination pathname
+  // Wait for both destination route paint AND minimum readable wordmark hold
   useEffect(() => {
     const pending = waitingRef.current;
     if (!pending) return undefined;
@@ -49,7 +51,10 @@ export default function PageTransition() {
     waitingRef.current = null;
     if (pending.fallbackId) window.clearTimeout(pending.fallbackId);
 
-    const timer = window.setTimeout(() => {
+    const remaining = Math.max(0, pending.holdUntil - performance.now());
+
+    holdTimerRef.current = window.setTimeout(() => {
+      holdTimerRef.current = null;
       if (pending.hash) {
         const targetEl = document.getElementById(pending.hash.slice(1));
         if (targetEl) {
@@ -61,19 +66,29 @@ export default function PageTransition() {
         window.scrollTo({ top: 0, behavior: 'auto' });
       }
       revealFnRef.current?.();
-    }, 90);
+    }, remaining);
 
-    return () => window.clearTimeout(timer);
+    return () => {
+      if (holdTimerRef.current) {
+        window.clearTimeout(holdTimerRef.current);
+        holdTimerRef.current = null;
+      }
+    };
   }, [pathname]);
 
   useEffect(() => {
-    const panels = panelRefs.current.filter(Boolean);
+    const paperPanels = paperPanelRefs.current.filter(Boolean);
+    const orangePanels = orangePanelRefs.current.filter(Boolean);
     const word = wordRef.current;
-    if (!panels.length || !word) return undefined;
+    if (!paperPanels.length || !orangePanels.length || !word) return undefined;
 
-    gsap.set(panels, { scaleY: 0, transformOrigin: 'top center' });
-    gsap.set(word, { yPercent: 115, opacity: 0 });
+    gsap.set([paperPanels, orangePanels], {
+      scaleY: 0,
+      transformOrigin: 'top center',
+    });
+    gsap.set(word, { y: 0, yPercent: 110, opacity: 0 });
 
+    // Phase 2: Orange curtain wipes away the Warm White + wordmark, then unveils new page
     const reveal = () => {
       const tl = gsap.timeline({
         onComplete: () => {
@@ -83,25 +98,34 @@ export default function PageTransition() {
         },
       });
 
-      tl.to(word, {
-        yPercent: -45,
-        opacity: 0,
-        duration: 0.24,
-        ease: 'power3.in',
-        force3D: true,
-      })
-        .set(panels, { transformOrigin: 'top center' })
+      tl.set(orangePanels, { transformOrigin: 'bottom center', scaleY: 0 })
+        .to(orangePanels, {
+          scaleY: 1,
+          duration: 0.44,
+          stagger: { each: 0.04, from: 'center' },
+          ease: 'power4.inOut',
+          force3D: true,
+        })
         .to(
-          panels,
+          word,
           {
-            scaleY: 0,
-            duration: 0.5,
-            stagger: { each: 0.04, from: 'center' },
-            ease: 'power4.inOut',
+            yPercent: -28,
+            opacity: 0,
+            duration: 0.3,
+            ease: 'power3.in',
             force3D: true,
           },
-          0.08
-        );
+          0.1
+        )
+        .set(paperPanels, { scaleY: 0 })
+        .set(orangePanels, { transformOrigin: 'top center' })
+        .to(orangePanels, {
+          scaleY: 0,
+          duration: 0.52,
+          stagger: { each: 0.045, from: 'center' },
+          ease: 'power4.inOut',
+          force3D: true,
+        });
     };
 
     revealFnRef.current = reveal;
@@ -141,8 +165,6 @@ export default function PageTransition() {
       }
 
       if (url.origin !== window.location.origin) return;
-
-      // Same page (ignore pure hash jumps)
       if (url.pathname === window.location.pathname) return;
 
       const prefersReducedMotion = window.matchMedia(
@@ -160,6 +182,7 @@ export default function PageTransition() {
 
       const destHref = `${url.pathname}${url.search}${url.hash}`;
 
+      // Phase 1: Warm White curtain sweeps in and presents the destination name
       const tl = gsap.timeline({
         onComplete: () => {
           const fallbackId = window.setTimeout(() => {
@@ -172,6 +195,7 @@ export default function PageTransition() {
           waitingRef.current = {
             pathname: url.pathname,
             hash: url.hash,
+            holdUntil: performance.now() + 650,
             fallbackId,
           };
 
@@ -183,25 +207,27 @@ export default function PageTransition() {
         },
       });
 
-      tl.set(panels, { transformOrigin: 'bottom center', scaleY: 0 })
-        .set(word, { yPercent: 115, opacity: 0 })
-        .to(panels, {
+      tl.set(paperPanels, { transformOrigin: 'bottom center', scaleY: 0 })
+        .set(orangePanels, { transformOrigin: 'bottom center', scaleY: 0 })
+        .to(paperPanels, {
           scaleY: 1,
-          duration: 0.44,
+          duration: 0.48,
           stagger: { each: 0.04, from: 'center' },
           ease: 'power4.inOut',
           force3D: true,
         })
-        .to(
+        .fromTo(
           word,
+          { y: 0, yPercent: 110, opacity: 0 },
           {
+            y: 0,
             yPercent: 0,
             opacity: 1,
-            duration: 0.34,
+            duration: 0.44,
             ease: 'power4.out',
             force3D: true,
           },
-          0.22
+          0.26
         );
     };
 
@@ -210,6 +236,9 @@ export default function PageTransition() {
       document.removeEventListener('click', handleClick, true);
       if (waitingRef.current?.fallbackId) {
         window.clearTimeout(waitingRef.current.fallbackId);
+      }
+      if (holdTimerRef.current) {
+        window.clearTimeout(holdTimerRef.current);
       }
       document.body.classList.remove('is-transitioning');
     };
@@ -221,18 +250,20 @@ export default function PageTransition() {
       className={`${styles.root} ${active ? styles.isActive : ''}`}
       aria-hidden="true"
     >
-      <div className={styles.shutterLayer}>
+      {/* Layer 1: Warm White curtain presenting the destination name */}
+      <div className={`${styles.shutterLayer} ${styles.paperLayer}`}>
         {PANELS.map((panel, idx) => (
           <div
-            key={panel}
+            key={`p-${panel}`}
             ref={(el) => {
-              panelRefs.current[idx] = el;
+              paperPanelRefs.current[idx] = el;
             }}
-            className={styles.panel}
+            className={styles.paperPanel}
           />
         ))}
       </div>
 
+      {/* Layer 2: Destination wordmark on Warm White */}
       <div className={styles.wordLayer}>
         <div className={styles.wordMask}>
           <span ref={wordRef} className={styles.word}>
@@ -240,6 +271,19 @@ export default function PageTransition() {
             <span className={styles.dot}>.</span>
           </span>
         </div>
+      </div>
+
+      {/* Layer 3: Signal Orange wipe sweeping over the name and revealing the page */}
+      <div className={`${styles.shutterLayer} ${styles.orangeLayer}`}>
+        {PANELS.map((panel, idx) => (
+          <div
+            key={`o-${panel}`}
+            ref={(el) => {
+              orangePanelRefs.current[idx] = el;
+            }}
+            className={styles.orangePanel}
+          />
+        ))}
       </div>
     </div>
   );

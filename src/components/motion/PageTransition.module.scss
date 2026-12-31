@@ -24,17 +24,18 @@
   height: 100%;
 }
 
-.panel {
-  background-color: var(--color-orange);
+.paperLayer {
+  z-index: 1;
+}
+
+.paperPanel {
+  background-color: var(--color-paper);
+  width: calc(100% + 2px);
+  margin-left: -1px;
   transform: scaleY(0) translateZ(0);
   transform-origin: top center;
   backface-visibility: hidden;
   will-change: transform;
-  border-right: 1px solid rgba(23, 23, 23, 0.04);
-
-  &:last-child {
-    border-right: none;
-  }
 }
 
 .wordLayer {
@@ -62,11 +63,24 @@
   text-transform: uppercase;
   color: var(--color-carbon);
   white-space: nowrap;
-  transform: translateY(115%);
   opacity: 0;
   will-change: transform, opacity;
 }
 
 .dot {
-  color: var(--color-paper);
+  color: var(--color-orange);
+}
+
+.orangeLayer {
+  z-index: 3;
+}
+
+.orangePanel {
+  background-color: var(--color-orange);
+  width: calc(100% + 2px);
+  margin-left: -1px;
+  transform: scaleY(0) translateZ(0);
+  transform-origin: top center;
+  backface-visibility: hidden;
+  will-change: transform;
 }

@@ -1,0 +1,157 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.section {
+  position: relative;
+  width: 100%;
+  background-color: var(--color-paper);
+  color: var(--color-carbon);
+  padding: clamp(3.25rem, 6.5vw, 5.75rem) var(--gutter) clamp(2.5rem, 5vw, 4.25rem);
+  overflow-x: clip;
+}
+
+.inner {
+  width: 100%;
+  max-width: 88rem;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2.25rem, 4.5vw, 3.75rem);
+}
+
+.headerGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(1rem, 2.5vw, 2rem);
+  align-items: end;
+
+  @include respond-up($bp-lg) {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+    gap: clamp(2rem, 4vw, 4rem);
+  }
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 5vw, 4.4rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  color: var(--color-carbon);
+  text-wrap: balance;
+}
+
+.titleDot {
+  color: var(--color-orange);
+}
+
+.subcopy {
+  font-family: var(--font-body);
+  font-size: clamp(0.96rem, 1.2vw, 1.08rem);
+  line-height: 1.62;
+  color: var(--color-ash);
+  max-width: 34ch;
+
+  @include respond-up($bp-lg) {
+    justify-self: end;
+    text-align: right;
+    padding-bottom: 0.3rem;
+  }
+}
+
+/* ── 3-Step Cards ── */
+.grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(0.9rem, 1.8vw, 1.35rem);
+
+  @include respond-up($bp-md) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.card {
+  position: relative;
+  overflow: hidden;
+  border-radius: clamp(1.15rem, 1.9vw, 1.6rem);
+  background-color: #ebe6dc;
+  border: 1px solid var(--color-line-light);
+  padding: clamp(1.5rem, 2.8vw, 2.2rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(1.65rem, 3vw, 2.5rem);
+  transition:
+    transform 0.45s cubic-bezier(0.25, 0.85, 0.32, 1),
+    border-color 0.35s ease;
+
+  &:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255, 90, 31, 0.42);
+
+    .accentBar {
+      transform: scaleX(1);
+    }
+  }
+}
+
+.accentBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background-color: var(--color-orange);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.52s cubic-bezier(0.25, 0.85, 0.32, 1);
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.num {
+  font-family: var(--font-poster);
+  font-size: clamp(2.1rem, 3.2vw, 2.75rem);
+  line-height: 0.9;
+  color: var(--color-orange);
+}
+
+.meta {
+  @include meta-label;
+  font-size: 0.56rem;
+  font-weight: 700;
+  color: var(--color-carbon);
+  padding: 0.42rem 0.72rem;
+  border-radius: 999px;
+  background-color: var(--color-paper);
+  border: 1px solid var(--color-line-light);
+  white-space: nowrap;
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.stepTitle {
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2vw, 1.65rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: var(--color-carbon);
+}
+
+.stepCopy {
+  font-family: var(--font-body);
+  font-size: clamp(0.9rem, 1.05vw, 0.98rem);
+  line-height: 1.62;
+  color: var(--color-ash);
+}

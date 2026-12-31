@@ -5,21 +5,39 @@ import { usePathname } from 'next/navigation';
 import { ArrowRightIcon } from '@/components/ui/Icons';
 import styles from './FloatingNav.module.scss';
 
-const NAV_LINKS = [
+const HOME_LINKS = [
   { href: '#work', label: 'Work' },
   { href: '#services', label: 'Services' },
   { href: '/about', label: 'About' },
   { href: '#contact', label: 'Contact' },
 ];
 
+const SUBPAGE_LINKS = [
+  { href: '/', label: 'Home' },
+  { href: '/#work', label: 'Work' },
+  { href: '/#services', label: 'Services' },
+  { href: '/#contact', label: 'Contact' },
+];
+
+const CONTACT_LINKS = [
+  { href: '/', label: 'Home' },
+  { href: '/#work', label: 'Work' },
+  { href: '/about', label: 'About' },
+  { href: '/#services', label: 'Services' },
+];
+
 export default function FloatingNav({ isReady = true, basePath = '' }) {
   const pathname = usePathname();
   const [visible, setVisible] = useState(false);
 
-  const resolveHref = (href) => {
-    if (href.startsWith('/')) return href;
-    return basePath ? `${basePath}${href}` : href;
-  };
+  const isContact = pathname === '/contact';
+  const isSubpage = Boolean(basePath) || (pathname && pathname !== '/');
+  const links = isContact
+    ? CONTACT_LINKS
+    : isSubpage
+      ? SUBPAGE_LINKS
+      : HOME_LINKS;
+  const ctaHref = isContact ? '#top' : isSubpage ? '/#contact' : '#contact';
 
   useEffect(() => {
     if (!isReady) return undefined;
@@ -48,25 +66,20 @@ export default function FloatingNav({ isReady = true, basePath = '' }) {
       aria-hidden={!visible}
     >
       <nav className={styles.navPill} aria-label="Floating navigation">
-        {NAV_LINKS.map((link) => {
-          const resolved = resolveHref(link.href);
-          const isCurrent = link.href.startsWith('/') && pathname === link.href;
-          return (
-            <a
-              key={link.href}
-              href={resolved}
-              className={`${styles.navLink} ${isCurrent ? styles.isActive : ''}`}
-              aria-current={isCurrent ? 'page' : undefined}
-              tabIndex={tabIndex}
-            >
-              {link.label}
-            </a>
-          );
-        })}
+        {links.map((link) => (
+          <a
+            key={link.href}
+            href={link.href}
+            className={styles.navLink}
+            tabIndex={tabIndex}
+          >
+            {link.label}
+          </a>
+        ))}
       </nav>
 
       <a
-        href={resolveHref('#contact')}
+        href={ctaHref}
         className={styles.ctaPill}
         data-cursor-theme="accent"
         data-cursor-label="TALK"

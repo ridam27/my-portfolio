@@ -30,6 +30,8 @@
 
 .orangePanel {
   background-color: var(--color-orange);
+  width: calc(100% + 2px);
+  margin-left: -1px;
   transform-origin: top center;
   transform: translateZ(0);
   backface-visibility: hidden;
@@ -66,15 +68,12 @@
 
 .carbonPanel {
   background-color: var(--color-carbon);
+  width: calc(100% + 2px);
+  margin-left: -1px;
   transform-origin: top center;
   transform: translateZ(0);
   backface-visibility: hidden;
   will-change: transform;
-  border-right: 1px solid rgba(244, 241, 234, 0.03);
-
-  &:last-child {
-    border-right: none;
-  }
 }
 
 /* ── Subtle Editorial Grid, Ember & Grain ── */

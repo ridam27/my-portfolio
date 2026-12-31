@@ -73,6 +73,14 @@ export function CheckIcon({ size = 14, className }) {
   );
 }
 
+export function ChevronDownIcon({ size = 14, className }) {
+  return (
+    <svg {...baseProps} width={size} height={size} className={className}>
+      <path d="M4 6.25L8 10.25L12 6.25" />
+    </svg>
+  );
+}
+
 export function GitHubIcon({ size = 18, className }) {
   return (
     <svg
