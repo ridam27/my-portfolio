@@ -206,8 +206,8 @@ export default function WorkHero() {
         const nx = clamp(e.gamma - baseGamma, -18, 18) / 36;
         const ny = clamp(e.beta - baseBeta, -14, 14) / 28;
         const c = getRestCenter();
-        const lx = c.x + nx * surface.offsetWidth * 0.85;
-        const ly = c.y + ny * surface.offsetHeight * 0.45;
+        const lx = c.x + nx * surface.offsetWidth * 0.8;
+        const ly = c.y + ny * surface.offsetHeight * (window.innerWidth < 768 ? 0.16 : 0.45);
 
         xTo(lx);
         yTo(ly);

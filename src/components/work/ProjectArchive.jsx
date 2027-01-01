@@ -369,59 +369,51 @@ export default function ProjectArchive() {
                       isCurrent ? styles.isCurrent : ''
                     }`}
                   >
-                    {/* Inline visual shown automatically on mobile & tablet */}
                     <Link
                       href={`/work/${project.slug}`}
-                      className={styles.mobilePosterBtn}
-                      aria-label={`Open ${project.title}`}
+                      className={styles.spineLink}
+                      data-cursor-label="VIEW"
                     >
-                      <ProjectArtwork project={project} priority={idx < 2} />
-                    </Link>
-
-                    <div className={styles.spineCard}>
-                      <div className={styles.spineHeader}>
-                        <span className={styles.spineNum}>{project.id}</span>
-                        <span className={styles.spineMeta}>
-                          {project.category} &middot; {project.year}
-                        </span>
+                      {/* Inline visual shown automatically on mobile & tablet */}
+                      <div className={styles.mobilePosterBtn}>
+                        <ProjectArtwork project={project} priority={idx < 2} />
                       </div>
 
-                      <Link
-                        href={`/work/${project.slug}`}
-                        className={styles.spineTitleBtn}
-                        data-cursor-label="VIEW"
-                      >
+                      <div className={styles.spineCard}>
+                        <div className={styles.spineHeader}>
+                          <span className={styles.spineNum}>{project.id}</span>
+                          <span className={styles.spineMeta}>
+                            {project.category} &middot; {project.year}
+                          </span>
+                        </div>
+
                         <h2 className={styles.spineTitle}>{project.title}</h2>
-                      </Link>
 
-                      <p className={styles.spineSummary}>{project.summary}</p>
+                        <p className={styles.spineSummary}>{project.summary}</p>
 
-                      <div className={styles.spineBottom}>
-                        <ul className={styles.stackRow}>
-                          {project.stack.slice(0, 4).map((tech) => (
-                            <li key={tech} className={styles.stackTag}>
-                              {tech}
-                            </li>
-                          ))}
-                        </ul>
+                        <div className={styles.spineBottom}>
+                          <ul className={styles.stackRow}>
+                            {project.stack.slice(0, 4).map((tech) => (
+                              <li key={tech} className={styles.stackTag}>
+                                {tech}
+                              </li>
+                            ))}
+                          </ul>
 
-                        <Link
-                          href={`/work/${project.slug}`}
-                          className={styles.openBtn}
-                          data-cursor-label="OPEN"
-                        >
-                          <span>Inspect</span>
-                          <span className={styles.openArrow} aria-hidden="true">
-                            <span>
-                              <ArrowUpRightIcon size={13} />
-                            </span>
-                            <span>
-                              <ArrowUpRightIcon size={13} />
+                          <span className={styles.openBtn}>
+                            <span>Inspect</span>
+                            <span className={styles.openArrow} aria-hidden="true">
+                              <span>
+                                <ArrowUpRightIcon size={13} />
+                              </span>
+                              <span>
+                                <ArrowUpRightIcon size={13} />
+                              </span>
                             </span>
                           </span>
-                        </Link>
+                        </div>
                       </div>
-                    </div>
+                    </Link>
                   </li>
                 );
               })}
