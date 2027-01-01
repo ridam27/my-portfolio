@@ -65,6 +65,14 @@
   white-space: nowrap;
   opacity: 0;
   will-change: transform, opacity;
+
+  &.isMedium {
+    font-size: clamp(2.35rem, 9.8vw, 8.2rem);
+  }
+
+  &.isLong {
+    font-size: clamp(1.65rem, 6.6vw, 5.75rem);
+  }
 }
 
 .dot {

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ArrowDownIcon, ArrowUpRightIcon } from '@/components/ui/Icons';
 import { isCoarseInput, subscribeGyro } from '@/lib/gyro';
+import { toggleMobileMenu, useMobileMenuOpen } from '@/lib/mobileMenu';
 import styles from './Hero.module.scss';
 
 // Optimized WebP assets generated from public/images/ridam-portrait.png
@@ -16,10 +17,10 @@ const RESUME_SRC = '/images/ridam-resume.pdf';
 const GRID_LINES = Array.from({ length: 8 }, (_, i) => i);
 
 const NAV_LINKS = [
-  { href: '#work', label: 'Work' },
+  { href: '/work', label: 'Work' },
   { href: '/about', label: 'About' },
   { href: '#services', label: 'Services' },
-  { href: '#contact', label: 'Contact' },
+  { href: '/contact', label: 'Contact' },
 ];
 
 export default function Hero({ isRevealed }) {
@@ -34,31 +35,7 @@ export default function Hero({ isRevealed }) {
 
   const [portraitLoaded, setPortraitLoaded] = useState(false);
   const [avatarLoaded, setAvatarLoaded] = useState(true);
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  // Close mobile menu on Escape or desktop resize, and lock body scroll while open
-  useEffect(() => {
-    if (!menuOpen) return undefined;
-
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    const desktopMq = window.matchMedia('(min-width: 1024px)');
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') setMenuOpen(false);
-    };
-    const handleMediaChange = (e) => {
-      if (e.matches) setMenuOpen(false);
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    desktopMq.addEventListener('change', handleMediaChange);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-      desktopMq.removeEventListener('change', handleMediaChange);
-    };
-  }, [menuOpen]);
+  const menuOpen = useMobileMenuOpen();
 
   // Handle cached portrait image if it finished loading before hydration
   useEffect(() => {
@@ -388,13 +365,13 @@ export default function Hero({ isRevealed }) {
           {/* 2-line hamburger menu toggle for mobile & tablet */}
           <button
             type="button"
-            onClick={() => setMenuOpen((prev) => !prev)}
+            onClick={(e) => toggleMobileMenu(e.currentTarget)}
             className={`${styles.menuToggle} ${
-              menuOpen ? styles.isOpen : ''
+              menuOpen ? styles.isHidden : ''
             }`}
-            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-label="Open navigation menu"
             aria-expanded={menuOpen}
-            aria-controls="mobile-nav-drawer"
+            aria-controls="global-mobile-menu"
           >
             <span className={styles.menuLine} aria-hidden="true" />
             <span className={styles.menuLine} aria-hidden="true" />
@@ -469,7 +446,7 @@ export default function Hero({ isRevealed }) {
 
           <div className={styles.stageActions}>
             <a
-              href="#work"
+              href="/work"
               data-cursor-label="VIEW"
               className={styles.ctaPrimary}
             >
@@ -484,7 +461,7 @@ export default function Hero({ isRevealed }) {
               </span>
             </a>
 
-            <a href="#contact" className={styles.ctaGhost}>
+            <a href="/contact" className={styles.ctaGhost}>
               Get in touch
             </a>
           </div>
@@ -547,69 +524,6 @@ export default function Hero({ isRevealed }) {
           </a>
         </div>
       </aside>
-
-      {/* ── MOBILE & TABLET NAVIGATION DRAWER ── */}
-      <div
-        id="mobile-nav-drawer"
-        className={`${styles.mobileMenu} ${menuOpen ? styles.isOpen : ''}`}
-        aria-hidden={!menuOpen}
-      >
-        <div className={styles.mobileMenuTop}>
-          <span className={styles.mobileMenuBrand}>Ridam Satkar</span>
-          <button
-            type="button"
-            onClick={() => setMenuOpen(false)}
-            className={`${styles.menuToggle} ${styles.isOpen}`}
-            aria-label="Close navigation menu"
-          >
-            <span className={styles.menuLine} aria-hidden="true" />
-            <span className={styles.menuLine} aria-hidden="true" />
-          </button>
-        </div>
-
-        <nav className={styles.mobileMenuLinks} aria-label="Mobile navigation">
-          {NAV_LINKS.map((link, idx) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className={styles.mobileMenuLink}
-              onClick={() => setMenuOpen(false)}
-              tabIndex={menuOpen ? 0 : -1}
-            >
-              <span className={styles.mobileMenuNum}>0{idx + 1}</span>
-              <span>{link.label}</span>
-              <span className={styles.mobileMenuArrow} aria-hidden="true">
-                <ArrowUpRightIcon size={22} />
-              </span>
-            </a>
-          ))}
-        </nav>
-
-        <div className={styles.mobileMenuFooter}>
-          <a
-            href={RESUME_SRC}
-            download="Ridam-Satkar-Resume.pdf"
-            className={styles.mobileMenuCv}
-            onClick={() => setMenuOpen(false)}
-            tabIndex={menuOpen ? 0 : -1}
-          >
-            <span>Download CV</span>
-            <span className={styles.cvArrow} aria-hidden="true">
-              <span>
-                <ArrowDownIcon size={14} />
-              </span>
-              <span>
-                <ArrowDownIcon size={14} />
-              </span>
-            </span>
-          </a>
-
-          <span className={styles.mobileMenuAvail}>
-            <span className={styles.availDot} aria-hidden="true" />
-            <span>Available for work</span>
-          </span>
-        </div>
-      </div>
     </section>
   );
 }

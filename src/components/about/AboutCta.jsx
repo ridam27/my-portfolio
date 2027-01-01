@@ -109,9 +109,9 @@ export default function AboutCta() {
 
               <div className={styles.actions}>
                 <a
-                  href={`mailto:${EMAIL}?subject=Freelance%20Project%20Inquiry`}
+                  href="/contact"
                   className={styles.btnCarbon}
-                  data-cursor-label="MAIL"
+                  data-cursor-label="Say Hi !"
                 >
                   <span>Start a project</span>
                   <span className={styles.arrowOrange} aria-hidden="true">

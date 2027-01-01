@@ -592,9 +592,29 @@
 .metaLeft {
   display: inline-flex;
   align-items: center;
+  gap: 0.7rem;
   @include meta-label;
   font-size: 0.62rem;
   color: var(--color-stone);
+}
+
+.legalLink {
+  color: var(--color-stone);
+  white-space: nowrap;
+  transition: color 0.25s ease;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--color-orange);
+  }
+}
+
+.legalDot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background-color: var(--color-orange);
+  flex-shrink: 0;
 }
 
 .socialRow {

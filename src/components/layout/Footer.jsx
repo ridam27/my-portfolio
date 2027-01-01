@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
@@ -22,17 +23,16 @@ const CHARS = WORDMARK.split('');
 const ROLES = ['Engineer', 'Developer', 'Graphic Designer', 'Freelancer'];
 
 const NAV_LINKS = [
-  { href: '#work', label: 'Work' },
+  { href: '/work', label: 'Work' },
   { href: '#services', label: 'Services' },
   { href: '#faq', label: 'FAQ' },
-  { href: '#contact', label: 'Contact' },
+  { href: '/contact', label: 'Contact' },
 ];
 
-// Replace with your exact profile URLs
 const SOCIALS = [
-  { name: 'GitHub', href: 'https://github.com/', Icon: GitHubIcon },
-  { name: 'LinkedIn', href: 'https://www.linkedin.com/', Icon: LinkedInIcon },
-  { name: 'LeetCode', href: 'https://leetcode.com/', Icon: LeetCodeIcon },
+  { name: 'GitHub', href: 'https://github.com/ridam27', Icon: GitHubIcon },
+  { name: 'LinkedIn', href: 'https://www.linkedin.com/in/ridam27', Icon: LinkedInIcon },
+  { name: 'LeetCode', href: 'https://leetcode.com/u/ridam27', Icon: LeetCodeIcon },
 ];
 
 function MarqueeGroup({ hidden = false }) {
@@ -717,7 +717,13 @@ export default function Footer({ isReady = true, basePath = '' }) {
                 {NAV_LINKS.map((link) => (
                   <li key={link.href} data-footer-nav>
                     <a
-                      href={basePath ? `${basePath}${link.href}` : link.href}
+                      href={
+                        link.href.startsWith('/')
+                          ? link.href
+                          : basePath
+                            ? `${basePath}${link.href}`
+                            : link.href
+                      }
                       className={styles.navLink}
                     >
                       <span className={styles.navDot} aria-hidden="true" />
@@ -866,7 +872,13 @@ export default function Footer({ isReady = true, basePath = '' }) {
           {/* Bottom Colophon */}
           <div className={styles.bottomRow}>
             <div data-footer-bottom className={styles.metaLeft}>
-              <span>Nagpur, India</span>
+              <Link href="/privacy" className={styles.legalLink}>
+                Privacy Policy
+              </Link>
+              <span className={styles.legalDot} aria-hidden="true" />
+              <Link href="/terms" className={styles.legalLink}>
+                Terms
+              </Link>
             </div>
 
             <ul className={styles.socialRow} aria-label="Footer social links">

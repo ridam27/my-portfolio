@@ -18,11 +18,10 @@ gsap.registerPlugin(ScrollTrigger);
 
 const EMAIL = 'ridamsatkar1@gmail.com';
 
-// Replace with your exact profile URLs
 const PROFILES = [
-  { name: 'GitHub', href: 'https://github.com/', Icon: GitHubIcon },
-  { name: 'LinkedIn', href: 'https://www.linkedin.com/', Icon: LinkedInIcon },
-  { name: 'LeetCode', href: 'https://leetcode.com/', Icon: LeetCodeIcon },
+  { name: 'GitHub', href: 'https://github.com/ridam27', Icon: GitHubIcon },
+  { name: 'LinkedIn', href: 'https://www.linkedin.com/in/ridam27', Icon: LinkedInIcon },
+  { name: 'LeetCode', href: 'https://leetcode.com/u/ridam27', Icon: LeetCodeIcon },
 ];
 
 function getNagpurClock() {
@@ -171,9 +170,9 @@ export default function Contact({ isReady = true }) {
 
             <div className={styles.mainFooter}>
               <a
-                href={`mailto:${EMAIL}`}
+                href="/contact"
                 className={styles.ctaPrimary}
-                data-cursor-label="MAIL"
+                data-cursor-label="Say Hi !"
               >
                 <span>Start a conversation</span>
                 <span className={styles.ctaArrow} aria-hidden="true">

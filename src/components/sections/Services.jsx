@@ -8,42 +8,36 @@ import styles from './Services.module.scss';
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Drop real images into public/images/ using these filenames and they replace the placeholders automatically
 const SERVICES = [
   {
     num: '01',
     title: 'Web design',
     copy: 'Custom websites designed from a blank canvas for visual clarity, structure, and intent.',
     image: '/images/service-web-design.webp',
-    bg: 'linear-gradient(135deg, #242424 0%, #171717 65%, #3d1d11 100%)',
   },
   {
     num: '02',
     title: 'Development',
     copy: 'Clean, responsive builds engineered from scratch to load fast and scale effortlessly.',
     image: '/images/service-development.webp',
-    bg: 'linear-gradient(135deg, #1b1b1b 0%, #2a2a2a 55%, #171717 100%)',
   },
   {
     num: '03',
     title: 'Brand identity',
     copy: 'Logos, typography, and cohesive visual systems crafted to give your product a distinct voice.',
     image: '/images/service-brand-identity.webp',
-    bg: 'linear-gradient(135deg, #e04a14 0%, #ff5a1f 55%, #241914 100%)',
   },
   {
     num: '04',
     title: 'E-commerce',
     copy: 'High-converting online stores built for speed, from product discovery to seamless checkout.',
     image: '/images/service-ecommerce.webp',
-    bg: 'linear-gradient(135deg, #262320 0%, #171717 60%, #4d2211 100%)',
   },
   {
     num: '05',
     title: 'Care & support',
     copy: 'Ongoing updates, speed tuning, and technical maintenance long after launch day.',
     image: '/images/service-care-support.webp',
-    bg: 'linear-gradient(135deg, #202020 0%, #2f2924 60%, #171717 100%)',
   },
 ];
 
@@ -51,29 +45,14 @@ export default function Services({ isReady = true }) {
   const sectionRef = useRef(null);
   const listRef = useRef(null);
   const previewRef = useRef(null);
-  const imgRefs = useRef([]);
 
   const [activeIdx, setActiveIdx] = useState(null);
-  const [loadedMap, setLoadedMap] = useState({});
 
   useEffect(() => {
     if (!isReady) return undefined;
     ScrollTrigger.refresh();
     return undefined;
   }, [isReady]);
-
-  // Detect any already-cached service images
-  useEffect(() => {
-    const initial = {};
-    imgRefs.current.forEach((img, idx) => {
-      if (img && img.complete && img.naturalWidth > 0) {
-        initial[idx] = true;
-      }
-    });
-    if (Object.keys(initial).length > 0) {
-      setLoadedMap((prev) => ({ ...prev, ...initial }));
-    }
-  }, []);
 
   // Scroll-triggered entrance choreography
   useEffect(() => {
@@ -210,7 +189,7 @@ export default function Services({ isReady = true }) {
               Great ideas start fragile. I&rsquo;m here to design with heart and
               engineer to last.
             </p>
-            <a href="#contact" className={styles.ctaLink}>
+            <a href="/contact" className={styles.ctaLink}>
               <span>Tell me what you&rsquo;re building</span>
               <span className={styles.ctaArrow} aria-hidden="true">
                 <ArrowRightIcon size={14} />
@@ -243,51 +222,23 @@ export default function Services({ isReady = true }) {
         </ul>
       </div>
 
-      {/* Floating hover preview card (shows real image automatically once placed in public/images/) */}
+      {/* Floating hover preview card */}
       <div ref={previewRef} className={styles.preview} aria-hidden="true">
-        {SERVICES.map((service, idx) => {
-          const isLoaded = Boolean(loadedMap[idx]);
-          return (
-            <div
-              key={service.num}
-              className={`${styles.previewSlide} ${
-                activeIdx === idx ? styles.isActive : ''
-              }`}
-            >
-              <div
-                className={styles.previewPlaceholder}
-                style={{ background: service.bg }}
-              >
-                <div className={styles.previewTop}>
-                  <span className={styles.previewNum}>{service.num}</span>
-                  <span className={styles.previewTag}>Preview</span>
-                </div>
-                <div>
-                  <div className={styles.previewTitle}>{service.title}</div>
-                  <div className={styles.previewHint}>{service.image}</div>
-                </div>
-              </div>
-
-              <img
-                ref={(el) => {
-                  imgRefs.current[idx] = el;
-                }}
-                src={service.image}
-                alt=""
-                decoding="async"
-                className={`${styles.previewImg} ${
-                  isLoaded ? styles.isLoaded : ''
-                }`}
-                onLoad={() =>
-                  setLoadedMap((prev) => ({ ...prev, [idx]: true }))
-                }
-                onError={() =>
-                  setLoadedMap((prev) => ({ ...prev, [idx]: false }))
-                }
-              />
-            </div>
-          );
-        })}
+        {SERVICES.map((service, idx) => (
+          <div
+            key={service.num}
+            className={`${styles.previewSlide} ${
+              activeIdx === idx ? styles.isActive : ''
+            }`}
+          >
+            <img
+              src={service.image}
+              alt=""
+              decoding="async"
+              className={styles.previewImg}
+            />
+          </div>
+        ))}
       </div>
     </section>
   );

@@ -6,7 +6,6 @@ import gsap from 'gsap';
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
-  ArrowUpRightIcon,
   CheckIcon,
   ChevronDownIcon,
   CopyIcon,
@@ -14,24 +13,23 @@ import {
   LeetCodeIcon,
   LinkedInIcon,
 } from '@/components/ui/Icons';
+import { toggleMobileMenu, useMobileMenuOpen } from '@/lib/mobileMenu';
 import styles from './ContactHero.module.scss';
 
 const EMAIL = 'ridamsatkar1@gmail.com';
 const AVATAR_SRC = '/images/ridam-avatar.webp';
-const RESUME_SRC = '/images/ridam-resume.pdf';
 
 const NAV_LINKS = [
   { href: '/', label: 'Home' },
-  { href: '/#work', label: 'Work' },
+  { href: '/work', label: 'Work' },
   { href: '/about', label: 'About' },
   { href: '/#services', label: 'Services' },
 ];
 
-// Replace with your exact profile URLs
 const SOCIALS = [
-  { name: 'GitHub', href: 'https://github.com/', Icon: GitHubIcon },
-  { name: 'LinkedIn', href: 'https://www.linkedin.com/', Icon: LinkedInIcon },
-  { name: 'LeetCode', href: 'https://leetcode.com/', Icon: LeetCodeIcon },
+  { name: 'GitHub', href: 'https://github.com/ridam27', Icon: GitHubIcon },
+  { name: 'LinkedIn', href: 'https://www.linkedin.com/in/ridam27', Icon: LinkedInIcon },
+  { name: 'LeetCode', href: 'https://leetcode.com/u/ridam27', Icon: LeetCodeIcon },
 ];
 
 const STEPS = [
@@ -126,7 +124,7 @@ export default function ContactHero() {
   const briefTimerRef = useRef(null);
 
   const [avatarOk, setAvatarOk] = useState(true);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const menuOpen = useMobileMenuOpen();
   const [emailCopied, setEmailCopied] = useState(false);
   const [briefCopied, setBriefCopied] = useState(false);
 
@@ -157,30 +155,6 @@ export default function ContactHero() {
       if (briefTimerRef.current) window.clearTimeout(briefTimerRef.current);
     };
   }, []);
-
-  // Mobile drawer scroll lock + Escape + tablet/desktop auto-close
-  useEffect(() => {
-    if (!menuOpen) return undefined;
-
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    const tabletMq = window.matchMedia('(min-width: 768px)');
-    const handleKey = (e) => {
-      if (e.key === 'Escape') setMenuOpen(false);
-    };
-    const handleResize = (e) => {
-      if (e.matches) setMenuOpen(false);
-    };
-
-    window.addEventListener('keydown', handleKey);
-    tabletMq.addEventListener('change', handleResize);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', handleKey);
-      tabletMq.removeEventListener('change', handleResize);
-    };
-  }, [menuOpen]);
 
   // Crisp mount choreography
   useEffect(() => {
@@ -486,14 +460,12 @@ export default function ContactHero() {
 
             <button
               type="button"
-              onClick={() => setMenuOpen((prev) => !prev)}
+              onClick={(e) => toggleMobileMenu(e.currentTarget)}
               data-ch-top
-              className={`${styles.menuToggle} ${menuOpen ? styles.isOpen : ''}`}
-              aria-label={
-                menuOpen ? 'Close navigation menu' : 'Open navigation menu'
-              }
+              className={`${styles.menuToggle} ${menuOpen ? styles.isHidden : ''}`}
+              aria-label="Open navigation menu"
               aria-expanded={menuOpen}
-              aria-controls="contact-mobile-drawer"
+              aria-controls="global-mobile-menu"
             >
               <span className={styles.menuLine} aria-hidden="true" />
               <span className={styles.menuLine} aria-hidden="true" />
@@ -1221,64 +1193,6 @@ export default function ContactHero() {
               )}
             </div>
           </div>
-        </div>
-      </div>
-
-      {/* Mobile Fullscreen Navigation Drawer */}
-      <div
-        id="contact-mobile-drawer"
-        className={`${styles.mobileMenu} ${menuOpen ? styles.isOpen : ''}`}
-        aria-hidden={!menuOpen}
-      >
-        <div className={styles.mobileMenuTop}>
-          <span className={styles.mobileMenuBrand}>Ridam Satkar</span>
-          <button
-            type="button"
-            onClick={() => setMenuOpen(false)}
-            className={`${styles.menuToggle} ${styles.isOpen}`}
-            aria-label="Close navigation menu"
-          >
-            <span className={styles.menuLine} aria-hidden="true" />
-            <span className={styles.menuLine} aria-hidden="true" />
-          </button>
-        </div>
-
-        <nav className={styles.mobileMenuLinks} aria-label="Mobile navigation">
-          {NAV_LINKS.map((link, idx) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={styles.mobileMenuLink}
-              onClick={() => setMenuOpen(false)}
-              tabIndex={menuOpen ? 0 : -1}
-            >
-              <span className={styles.mobileMenuNum}>0{idx + 1}</span>
-              <span>{link.label}</span>
-              <span className={styles.mobileMenuArrow} aria-hidden="true">
-                <ArrowUpRightIcon size={22} />
-              </span>
-            </Link>
-          ))}
-        </nav>
-
-        <div className={styles.mobileMenuFooter}>
-          <a
-            href={RESUME_SRC}
-            download="Ridam-Satkar-Resume.pdf"
-            className={styles.mobileMenuCv}
-            onClick={() => setMenuOpen(false)}
-            tabIndex={menuOpen ? 0 : -1}
-          >
-            <span>Download CV</span>
-            <span className={styles.mobileCvArrow} aria-hidden="true">
-              <ArrowUpRightIcon size={14} />
-            </span>
-          </a>
-
-          <span className={styles.mobileMenuAvail}>
-            <span className={styles.availDot} aria-hidden="true" />
-            <span>Available for work</span>
-          </span>
         </div>
       </div>
     </section>

@@ -13,6 +13,14 @@ const ROUTE_LABELS = {
   '/work': 'WORK',
   '/services': 'SERVICES',
   '/contact': 'CONTACT',
+  '/privacy': 'PRIVACY',
+  '/terms': 'TERMS',
+  '/work/vanodhan-herbs': 'VANODHAN HERBS',
+  '/work/all-in-cards': 'ALL IN CARDS',
+  '/work/homeoville': 'HOMEOVILLE',
+  '/work/gis-digital-twin': '3D GIS & DIGITAL TWIN',
+  '/work/gym-management-portal': 'GYM MANAGEMENT PORTAL',
+  '/work/event-management-portal': 'EVENT MANAGEMENT PORTAL',
 };
 
 function getTransitionLabel(pathname, hash) {
@@ -266,7 +274,16 @@ export default function PageTransition() {
       {/* Layer 2: Destination wordmark on Warm White */}
       <div className={styles.wordLayer}>
         <div className={styles.wordMask}>
-          <span ref={wordRef} className={styles.word}>
+          <span
+            ref={wordRef}
+            className={`${styles.word} ${
+              label.length > 14
+                ? styles.isLong
+                : label.length > 8
+                  ? styles.isMedium
+                  : ''
+            }`}
+          >
             {label}
             <span className={styles.dot}>.</span>
           </span>

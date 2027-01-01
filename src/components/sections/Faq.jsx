@@ -112,7 +112,7 @@ export default function Faq({ isReady = true }) {
               Still deciding? Drop me a quick message with what&rsquo;s on your
               mind, and I&rsquo;ll reply with an honest next step.
             </p>
-            <a href={`mailto:${EMAIL}`} className={styles.noteLink}>
+            <a href="/contact" className={styles.noteLink}>
               <span>Write to me</span>
               <span className={styles.noteArrow} aria-hidden="true">
                 <ArrowRightIcon size={14} />
